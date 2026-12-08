@@ -82,7 +82,9 @@ export class GameFlowService {
             this.match.isOpponentConnected.set(false);
             break;
           case 'OPPONENT_READY':
-            this.match.isOpponentReady.set(true);
+            if (presence.matchPlayerId === matchPlayerId) {
+              this.match.isOpponentReady.set(true);
+            }
             break;
           case 'REMATCH_REQUESTED':
             this.match.rematchRequestedByOpponent.set(true);
