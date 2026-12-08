@@ -67,4 +67,7 @@ export interface BoardCell {
   isPlacementValid?: boolean;
   isPlacementInvalid?: boolean;
   isRecentMove?: boolean;
+  isRecentSunk?: boolean;
+  droneFx?: 'surveillance' | 'attack';
+  fxDelay?: number;
 }

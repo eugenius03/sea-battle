@@ -10,7 +10,7 @@
       <div
         class="inline-flex items-center gap-2 bg-white border-2 border-black px-3 py-1.5 shadow-[2px_2px_0px_#000] text-xs font-mono font-bold"
       >
-        <span class="text-neutral-500 uppercase">Room:</span>
+        <span class="text-neutral-600 uppercase">Room:</span>
         <span class="text-black font-extrabold">{{ matchState.inviteToken() }}</span>
         <button
           type="button"
@@ -89,7 +89,7 @@
               <h3 class="text-sm font-extrabold uppercase tracking-wider text-black">
                 Ships To Place
               </h3>
-              <p class="text-xs text-neutral-500 mt-0.5">Click or drag onto your board</p>
+              <p class="text-xs text-neutral-600 mt-0.5">Click or drag onto your board</p>
             </div>
 
             @if (!matchState.isPlayerReady()) {
@@ -119,7 +119,7 @@
               <button
                 type="button"
                 (click)="shipState.resetPlacementInteraction()"
-                class="px-2 py-0.5 bg-white border border-black hover:bg-neutral-100 active:bg-neutral-200 text-[10px] font-mono font-extrabold uppercase whitespace-nowrap cursor-pointer shadow-[1px_1px_0px_#000]"
+                class="px-2 py-0.5 bg-white border border-black hover:bg-neutral-100 active:bg-neutral-200 text-[10px] font-extrabold uppercase whitespace-nowrap cursor-pointer shadow-[1px_1px_0px_#000]"
               >
                 CANCEL
               </button>
@@ -156,7 +156,7 @@
                   </span>
                 </div>
 
-                <span class="text-xs font-mono font-bold px-2 py-0.5 border border-black bg-white">
+                <span class="text-xs tabular-nums font-bold px-2 py-0.5 border border-black bg-white">
                   {{ remaining }} left
                 </span>
               </div>
@@ -170,6 +170,7 @@
                   variant="secondary"
                   size="md"
                   className="w-full justify-center"
+                  [loading]="shipState.isRandomizing()"
                   (clicked)="shipState.randomizeShips()"
                   title="Randomize all ship placements"
                 >
@@ -199,6 +200,7 @@
                 class="w-full"
                 className="w-full"
                 [disabled]="!gameFlow.canMarkReady()"
+                [loading]="gameFlow.isMarkingReady()"
                 (clicked)="gameFlow.markReady()"
                 title="Lock in fleet and prepare for battle"
               >
@@ -217,13 +219,13 @@
           } @else {
             <div class="border-2 border-black bg-emerald-100 p-3.5 text-center">
               <p class="text-xs font-extrabold uppercase text-emerald-900 tracking-wider">
-                Fleet Locked & Ready
+                Fleet ready
               </p>
               <p class="text-xs text-neutral-600 mt-1">
                 @if (matchState.isOpponentReady()) {
-                  Opponent is ready! Starting battle...
+                  Starting battle…
                 } @else {
-                  Waiting for opponent to finish placing ships...
+                  Waiting for opponent's fleet…
                 }
               </p>
             </div>
@@ -239,8 +241,7 @@
                 Waiting for Opponent
               </p>
               <p class="text-xs text-neutral-600">
-                Share the room code or invite link with a friend. You can place and reposition your
-                ships while waiting!
+                Share the room code or invite link. You can keep placing ships while you wait.
               </p>
             </div>
             <app-button
@@ -281,8 +282,8 @@
             <span class="text-xs sm:text-sm font-bold text-neutral-800">
               {{
                 boardView.isWinner()
-                  ? 'All enemy vessels destroyed!'
-                  : 'All your ships were sunk. Opponent fleet revealed.'
+                  ? 'Enemy fleet destroyed.'
+                  : 'Your fleet was sunk.'
               }}
             </span>
             @if (
@@ -294,7 +295,7 @@
                 class="inline-flex items-center gap-1 text-xs font-black uppercase px-2 py-0.5 bg-amber-300 border-2 border-black animate-pulse shadow-[1px_1px_0px_#000]"
               >
                 <app-icon name="zap" [size]="14"></app-icon>
-                Opponent wants rematch!
+                Opponent wants a rematch
               </span>
             }
           </div>
@@ -364,13 +365,13 @@
                 class="drone-btn border-2 border-black px-2 sm:px-3.5 2xl:px-5 py-1.5 2xl:py-2.5 flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer transition-colors shadow-[2px_2px_0px_#000]"
                 title="Single cell shot"
               >
-                <app-icon name="crosshair" [size]="15"></app-icon>
+                <app-icon name="crosshair" [size]="16"></app-icon>
                 <div class="flex flex-col text-left">
                   <span class="btn-label text-xs 2xl:text-sm font-bold uppercase leading-tight"
                     >Fire</span
                   >
                   <span
-                    class="btn-sub text-[0.6875rem] 2xl:text-xs font-mono opacity-80 leading-tight"
+                    class="btn-sub text-[0.6875rem] 2xl:text-xs tabular-nums opacity-80 leading-tight"
                     >1 Cell</span
                   >
                 </div>
@@ -397,13 +398,13 @@
                 class="drone-btn border-2 border-black px-2 sm:px-3.5 2xl:px-5 py-1.5 2xl:py-2.5 flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer transition-colors shadow-[2px_2px_0px_#000]"
                 title="Reveals ships in a 3×3 area"
               >
-                <app-icon name="radar" [size]="15"></app-icon>
+                <app-icon name="radar" [size]="16"></app-icon>
                 <div class="flex flex-col text-left">
                   <span class="btn-label text-xs 2xl:text-sm font-bold uppercase leading-tight"
                     >Radar</span
                   >
                   <span
-                    class="btn-sub text-[0.6875rem] 2xl:text-xs font-mono font-bold leading-tight"
+                    class="btn-sub text-[0.6875rem] 2xl:text-xs tabular-nums font-bold leading-tight"
                   >
                     {{ moveState.surveillanceRemaining() }} left
                   </span>
@@ -431,13 +432,13 @@
                 class="drone-btn border-2 border-black px-2 sm:px-3.5 2xl:px-5 py-1.5 2xl:py-2.5 flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer transition-colors shadow-[2px_2px_0px_#000]"
                 title="Airstrikes random cells in a 3×3 area"
               >
-                <app-icon name="flame" [size]="15"></app-icon>
+                <app-icon name="flame" [size]="16"></app-icon>
                 <div class="flex flex-col text-left">
                   <span class="btn-label text-xs 2xl:text-sm font-bold uppercase leading-tight"
                     >Attack</span
                   >
                   <span
-                    class="btn-sub text-[0.6875rem] 2xl:text-xs font-mono font-bold leading-tight"
+                    class="btn-sub text-[0.6875rem] 2xl:text-xs tabular-nums font-bold leading-tight"
                   >
                     {{ moveState.attackDronesRemaining() }} left
                   </span>
@@ -447,7 +448,7 @@
           </div>
 
           <div
-            class="drones-desc px-3.5 2xl:px-5 py-2 2xl:py-3 border-2 text-xs sm:text-sm 2xl:text-base font-mono transition-all flex items-center gap-2.5"
+            class="drones-desc px-3.5 2xl:px-5 py-2 2xl:py-3 border-2 text-xs sm:text-sm 2xl:text-base tabular-nums transition-all flex items-center gap-2.5"
             [ngClass]="{
               'bg-neutral-100 border-black text-black shadow-[2px_2px_0px_#000]':
                 moveState.selectedMoveType() === 'STANDARD',
@@ -509,9 +510,9 @@
             [badge]="
               matchState.matchStatus() === 'FINISHED'
                 ? boardView.isWinner()
-                  ? 'Fleet Survived'
-                  : 'Fleet Lost'
-                : 'Defense'
+                  ? 'Survived'
+                  : 'Sunk'
+                : 'Your fleet'
             "
             [badgeType]="
               matchState.matchStatus() === 'FINISHED' && !boardView.isWinner() ? 'danger' : 'neutral'
@@ -533,11 +534,11 @@
             [badge]="
               matchState.matchStatus() === 'FINISHED'
                 ? boardView.isWinner()
-                  ? 'Fleet Destroyed'
-                  : 'Opponent Fleet Revealed'
+                  ? 'Destroyed'
+                  : 'Revealed'
                 : matchState.isItMyTurn()
-                  ? 'Your Turn to Attack'
-                  : 'Opponent\'s Turn'
+                  ? 'Your turn'
+                  : 'Opponent\'s turn'
             "
             [badgeType]="
               matchState.matchStatus() === 'FINISHED'
@@ -589,12 +590,10 @@
             <app-icon name="award" [size]="32" class="text-black"></app-icon>
           </div>
           <div class="flex items-center justify-center gap-2">
-            <app-icon name="pixel-bracket-left" [size]="28" class="text-black"></app-icon>
             <h2 class="text-3xl font-black uppercase tracking-tight text-black">YOU WIN!</h2>
-            <app-icon name="pixel-bracket-right" [size]="28" class="text-black"></app-icon>
           </div>
           <p class="text-sm text-neutral-600 font-bold mt-2">
-            All opponent ships were destroyed. Tactical victory achieved!
+            Enemy fleet destroyed.
           </p>
         } @else {
           <div
@@ -603,13 +602,10 @@
             <app-icon name="pixel-skull" [size]="32" class="text-white"></app-icon>
           </div>
           <div class="flex items-center justify-center gap-2">
-            <app-icon name="pixel-bracket-left" [size]="28" class="text-black"></app-icon>
             <h2 class="text-3xl font-black uppercase tracking-tight text-black">YOU LOSE</h2>
-            <app-icon name="pixel-bracket-right" [size]="28" class="text-black"></app-icon>
           </div>
           <p class="text-sm text-neutral-600 font-bold mt-2">
-            All your ships were destroyed. Close this overlay to inspect the boards and opponent
-            fleet.
+            Your fleet was sunk. Close this to review both boards.
           </p>
         }
 
@@ -618,7 +614,7 @@
             class="mt-5 bg-amber-200 border-2 border-black p-2.5 font-extrabold text-black uppercase text-xs animate-pulse shadow-[2px_2px_0px_#000] flex items-center justify-center gap-1.5"
           >
             <app-icon name="zap" [size]="14"></app-icon>
-            <span>Opponent wants a rematch! Click Rematch to accept.</span>
+            <span>Opponent wants a rematch</span>
           </div>
         }
 
@@ -683,7 +679,7 @@
           [innerHTML]="qrCodeSvg()"
           class="w-44 h-44 sm:w-52 sm:h-52 flex items-center justify-center"
         ></div>
-        <p class="mt-2 text-[11px] font-mono font-bold text-neutral-600 uppercase tracking-wider">
+        <p class="mt-2 text-[11px] tabular-nums font-bold text-neutral-600 uppercase tracking-wider">
           Scan QR Code to join match
         </p>
       </div>

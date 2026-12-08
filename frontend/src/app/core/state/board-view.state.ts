@@ -109,6 +109,46 @@ function applyPlayerMoves(cell: BoardCell, myMoves: MoveResponse[]): void {
   }
 }
 
+function newlySunk(all: Set<string>, before: Set<string>): Set<string> {
+  const result = new Set<string>();
+  for (const key of all) if (!before.has(key)) result.add(key);
+  return result;
+}
+
+function markRecent(cell: BoardCell, recent: Set<string>, recentSunk: Set<string>): void {
+  if (recentSunk.has(cell.key)) cell.isRecentSunk = true;
+  else if (cell.isHit && recent.has(cell.key)) cell.isRecentMove = true;
+}
+
+function droneBatch(moves: MoveResponse[], size: number): MoveResponse[] {
+  const batch = moves.slice(Math.max(0, moves.length - size));
+  const struck = batch.filter((m) => m.moveResult !== 'MISS');
+  const isSinkingShot = struck.length === 1 && struck[0].moveResult !== 'HIT';
+  const isSurveillance = struck.some((m) => m.moveResult === 'SURVEILLANCE');
+  return batch.length > 1 && (isSurveillance || !isSinkingShot) ? batch : [];
+}
+
+function markDrone(cell: BoardCell, batch: MoveResponse[]): void {
+  if (!batch.some((m) => m.targetX === cell.x && m.targetY === cell.y)) return;
+  const xs = batch.map((m) => m.targetX);
+  const ys = batch.map((m) => m.targetY);
+  if (batch.some((m) => m.moveResult === 'SURVEILLANCE')) {
+    cell.droneFx = 'surveillance';
+    cell.fxDelay = (cell.x - Math.min(...xs)) * 120;
+    return;
+  }
+  const centerX = Math.round((Math.min(...xs) + Math.max(...xs)) / 2);
+  const centerY = Math.round((Math.min(...ys) + Math.max(...ys)) / 2);
+  cell.droneFx = 'attack';
+  cell.fxDelay = Math.max(Math.abs(cell.x - centerX), Math.abs(cell.y - centerY)) * 150;
+}
+
+function lastBatchKeys(moves: MoveResponse[], size: number): Set<string> {
+  return new Set(
+    moves.slice(Math.max(0, moves.length - size)).map((m) => cellKey(m.targetX, m.targetY)),
+  );
+}
+
 function applyPlacementPreview(
   cell: BoardCell,
   dragKey: string | null,
@@ -174,8 +214,15 @@ export class BoardViewState {
     const oppMoves = this.moves.opponentMoves();
     const dragKey = this.ships.draggedOverKey();
     const preview = this.ships.placementPreview();
+    const batch = this.moves.lastOpponentBatch();
+    const recentKeys = lastBatchKeys(oppMoves, batch);
+    const drone = droneBatch(oppMoves, batch);
 
     const sunkShipCellKeys = computeSunkPlayerCells(ships, oppMoves);
+    const recentSunkKeys = newlySunk(
+      sunkShipCellKeys,
+      computeSunkPlayerCells(ships, oppMoves.slice(0, oppMoves.length - batch)),
+    );
     const shipCellMap = buildShipCellMap(ships);
 
     for (let y = 0; y < GRID_SIZE; y++) {
@@ -190,6 +237,8 @@ export class BoardViewState {
 
         applyOpponentMoves(cell, oppMoves);
         markSunk(cell, sunkShipCellKeys);
+        markRecent(cell, recentKeys, recentSunkKeys);
+        markDrone(cell, drone);
         applyPlacementPreview(cell, dragKey, preview);
         cells.push(cell);
       }
@@ -215,7 +264,14 @@ export class BoardViewState {
         ? moveType
         : null;
 
+    const batch = this.moves.lastPlayerBatch();
+    const recentKeys = lastBatchKeys(myMoves, batch);
+    const drone = droneBatch(myMoves, batch);
     const sunkEnemyCellKeys = computeSunkEnemyCells(myMoves);
+    const recentSunkKeys = newlySunk(
+      sunkEnemyCellKeys,
+      computeSunkEnemyCells(myMoves.slice(0, myMoves.length - batch)),
+    );
     const winnerCellMap = buildShipCellMap(winners);
 
     for (let y = 0; y < GRID_SIZE; y++) {
@@ -224,6 +280,8 @@ export class BoardViewState {
 
         applyPlayerMoves(cell, myMoves);
         markSunk(cell, sunkEnemyCellKeys);
+        markRecent(cell, recentKeys, recentSunkKeys);
+        markDrone(cell, drone);
 
         const winnerShipId = winnerCellMap.get(cell.key);
         if (winnerShipId !== undefined) {

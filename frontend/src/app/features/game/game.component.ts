@@ -343,7 +343,7 @@ export class GameComponent implements OnDestroy {
     if (token) {
       const ok = await copyToClipboard(token);
       if (ok) {
-        this.toast.info('Room code copied to clipboard.');
+        this.toast.info('Room code copied.');
       } else {
         this.toast.error('Failed to copy room code.');
       }
@@ -364,7 +364,7 @@ export class GameComponent implements OnDestroy {
     const ok = await copyToClipboard(url);
     if (ok) {
       this.linkCopied.set(true);
-      this.toast.success('Invite link copied to clipboard.');
+      this.toast.success('Invite link copied.');
       setTimeout(() => this.linkCopied.set(false), 2000);
     } else {
       this.toast.error('Failed to copy invite link.');
@@ -377,7 +377,7 @@ export class GameComponent implements OnDestroy {
     const ok = await copyToClipboard(token);
     if (ok) {
       this.codeCopied.set(true);
-      this.toast.info('Room code copied to clipboard.');
+      this.toast.info('Room code copied.');
       setTimeout(() => this.codeCopied.set(false), 2000);
     } else {
       this.toast.error('Failed to copy room code.');

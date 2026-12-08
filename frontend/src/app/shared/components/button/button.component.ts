@@ -38,7 +38,7 @@ export class ButtonComponent {
 
     const variantClasses = {
       primary:
-        'bg-black text-white hover:bg-neutral-800 shadow-[3px_3px_0px_#000] active:translate-x-[2px] active:translate-y-[2px] active:shadow-[1px_1px_0px_#000]',
+        'bg-accent text-white hover:bg-accent-hover shadow-[3px_3px_0px_#000] active:translate-x-[2px] active:translate-y-[2px] active:shadow-[1px_1px_0px_#000]',
       secondary:
         'bg-neutral-100 text-black hover:bg-neutral-200 shadow-[3px_3px_0px_#000] active:translate-x-[2px] active:translate-y-[2px] active:shadow-[1px_1px_0px_#000]',
       danger:

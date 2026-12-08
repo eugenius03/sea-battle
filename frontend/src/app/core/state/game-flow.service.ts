@@ -1,4 +1,4 @@
-import { computed, inject, Injectable } from '@angular/core';
+import { computed, inject, Injectable, signal } from '@angular/core';
 import { GameInfoResponse } from '@core/models/game.model';
 import { GameService } from '@core/services/game.service';
 import { MatchService } from '@core/services/match.service';
@@ -18,6 +18,8 @@ export class GameFlowService {
   private readonly moves = inject(MoveState);
 
   private subscriptions: Subscription[] = [];
+
+  readonly isMarkingReady = signal<boolean>(false);
 
   readonly canMarkReady = computed<boolean>(
     () =>
@@ -130,13 +132,18 @@ export class GameFlowService {
 
   markReady(): void {
     const token = this.match.inviteToken();
-    if (!token || !this.canMarkReady()) return;
+    if (!token || !this.canMarkReady() || this.isMarkingReady()) return;
 
+    this.isMarkingReady.set(true);
     this.gameService.markReady(token).subscribe({
       next: () => {
+        this.isMarkingReady.set(false);
         this.match.isPlayerReady.set(true);
       },
-      error: (err) => console.error('Failed to mark ready:', err),
+      error: (err) => {
+        this.isMarkingReady.set(false);
+        console.error('Failed to mark ready:', err);
+      },
     });
   }
 

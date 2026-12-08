@@ -25,7 +25,7 @@ const RETRY_INTERVAL_MS = 3000;
         <h1 class="text-xl font-extrabold uppercase tracking-tight text-black">
           Server unreachable
         </h1>
-        <p class="text-xs font-semibold text-neutral-500 mt-2 uppercase tracking-wider">
+        <p class="text-xs font-semibold text-neutral-600 mt-2 uppercase tracking-wider">
           Your session is safe. Reconnecting automatically…
         </p>
       </div>

@@ -30,7 +30,7 @@ const MIN_PASSWORD_LENGTH = 6;
             Request a new link
           </a>
         } @else {
-          <p class="text-xs font-semibold text-neutral-500 mt-2 mb-5 uppercase tracking-wider">
+          <p class="text-xs font-semibold text-neutral-600 mt-2 mb-5 uppercase tracking-wider">
             Choose a new password. You will be signed out of all other devices.
           </p>
 
@@ -53,7 +53,7 @@ const MIN_PASSWORD_LENGTH = 6;
                   name="password"
                   type="password"
                   [(ngModel)]="password"
-                  class="w-full pl-9 pr-3 py-2 bg-neutral-50 border-2 border-black text-black font-mono text-sm focus:outline-none focus:bg-white transition-colors"
+                  class="w-full pl-9 pr-3 py-2 bg-neutral-50 border-2 border-black text-black text-sm focus:outline-none focus:bg-white transition-colors"
                   autocomplete="new-password"
                 />
               </div>
@@ -77,7 +77,7 @@ const MIN_PASSWORD_LENGTH = 6;
                   name="confirm"
                   type="password"
                   [(ngModel)]="confirm"
-                  class="w-full pl-9 pr-3 py-2 bg-neutral-50 border-2 border-black text-black font-mono text-sm focus:outline-none focus:bg-white transition-colors"
+                  class="w-full pl-9 pr-3 py-2 bg-neutral-50 border-2 border-black text-black text-sm focus:outline-none focus:bg-white transition-colors"
                   autocomplete="new-password"
                 />
               </div>

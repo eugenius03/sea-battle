@@ -31,7 +31,7 @@ type VerifyStatus = 'loading' | 'success' | 'error';
             <h1 class="text-xl font-extrabold uppercase tracking-tight text-black">
               Email verified
             </h1>
-            <p class="text-xs font-semibold text-neutral-500 mt-2 uppercase tracking-wider">
+            <p class="text-xs font-semibold text-neutral-600 mt-2 uppercase tracking-wider">
               You can now reset your password by email if you ever lose access.
             </p>
             <a
@@ -45,7 +45,7 @@ type VerifyStatus = 'loading' | 'success' | 'error';
             <h1 class="text-xl font-extrabold uppercase tracking-tight text-black">
               Link not valid
             </h1>
-            <p class="text-xs font-semibold text-neutral-500 mt-2 uppercase tracking-wider">
+            <p class="text-xs font-semibold text-neutral-600 mt-2 uppercase tracking-wider">
               This verification link is invalid, expired or already used. Request a new one from
               your profile.
             </p>

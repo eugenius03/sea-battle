@@ -28,6 +28,7 @@ export class ShipState {
   private readonly match = inject(MatchState);
 
   readonly playerShips = signal<ShipResponse[]>([]);
+  readonly isRandomizing = signal<boolean>(false);
   readonly hoveredCell = signal<{ x: number; y: number } | null>(null);
   readonly draggedOverKey = signal<string | null>(null);
   readonly draggedShipId = signal<number | null>(null);
@@ -120,14 +121,19 @@ export class ShipState {
 
   randomizeShips(): void {
     const token = this.match.inviteToken();
-    if (!token) return;
+    if (!token || this.isRandomizing()) return;
 
+    this.isRandomizing.set(true);
     this.gameService.generateRandomShips(token).subscribe({
       next: (ships) => {
+        this.isRandomizing.set(false);
         this.playerShips.set(ships);
         this.selectedShipToPlace.set(null);
       },
-      error: (err) => console.error('Failed to generate random fleet:', err),
+      error: (err) => {
+        this.isRandomizing.set(false);
+        console.error('Failed to generate random fleet:', err);
+      },
     });
   }
 

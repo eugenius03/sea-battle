@@ -42,7 +42,7 @@
           }
 
           <div
-            class="replay-badge inline-flex items-center gap-1.5 px-2.5 py-1 bg-black text-white font-mono text-xs sm:text-sm font-black uppercase tracking-wider border-2 border-black shadow-[2px_2px_0px_#000] shrink-0"
+            class="replay-badge inline-flex items-center gap-1.5 px-2.5 py-1 bg-black text-white text-xs sm:text-sm font-black uppercase tracking-wider border-2 border-black shadow-[2px_2px_0px_#000] shrink-0"
           >
             <app-icon name="radar" [size]="14"></app-icon>
             <span>REPLAY</span>
@@ -63,7 +63,7 @@
           }
 
           <div
-            class="replay-meta hidden sm:inline-flex items-center gap-2 text-xs sm:text-sm text-neutral-500 font-mono font-bold"
+            class="replay-meta hidden sm:inline-flex items-center gap-2 text-xs sm:text-sm text-neutral-600 tabular-nums font-bold"
           >
             <span>{{ formatDate(m.createdAt) }}</span>
             <span>&bull;</span>
@@ -73,11 +73,11 @@
 
         <div class="flex items-center gap-2 shrink-0">
           <span
-            class="replay-move-label text-[11px] sm:text-xs font-mono font-bold uppercase tracking-wider text-neutral-500 hidden md:inline"
+            class="replay-move-label text-[11px] sm:text-xs tabular-nums font-bold uppercase tracking-wider text-neutral-600 hidden md:inline"
             >Move:</span
           >
           <div
-            class="replay-move-pill px-3 py-1 bg-neutral-100 border-2 border-black font-mono font-bold text-xs sm:text-sm text-black shadow-[2px_2px_0px_#000]"
+            class="replay-move-pill px-3 py-1 bg-neutral-100 border-2 border-black tabular-nums font-bold text-xs sm:text-sm text-black shadow-[2px_2px_0px_#000]"
           >
             {{ lastMoveDescription() }}
           </div>
@@ -140,7 +140,7 @@
     >
       <div class="replay-timeline-group mb-2 sm:mb-2.5 md:mb-2">
         <div
-          class="replay-step-info flex items-center justify-between text-xs sm:text-sm font-mono font-bold uppercase tracking-wider text-neutral-600 mb-1"
+          class="replay-step-info flex items-center justify-between text-xs sm:text-sm tabular-nums font-bold uppercase tracking-wider text-neutral-600 mb-1"
         >
           <span>Step {{ currentStep() }} / {{ totalMoves() }}</span>
           <span>{{ nextTurnLabel() }}</span>
@@ -164,7 +164,7 @@
             type="button"
             (click)="jumpToStart()"
             [disabled]="currentStep() === 0"
-            class="replay-transport-btn px-2.5 sm:px-3.5 py-1 sm:py-2 bg-white border-2 border-black text-black font-mono font-black text-xs sm:text-sm uppercase shadow-[2px_2px_0px_#000] disabled:opacity-40 disabled:cursor-not-allowed hover:not-disabled:bg-neutral-100 active:not-disabled:translate-x-[1px] active:not-disabled:translate-y-[1px] cursor-pointer"
+            class="replay-transport-btn px-2.5 sm:px-3.5 py-1 sm:py-2 bg-white border-2 border-black text-black font-black text-xs sm:text-sm uppercase shadow-[2px_2px_0px_#000] disabled:opacity-40 disabled:cursor-not-allowed hover:not-disabled:bg-neutral-100 active:not-disabled:translate-x-[1px] active:not-disabled:translate-y-[1px] cursor-pointer"
             title="Start (Home)"
           >
             |&lt;
@@ -209,7 +209,7 @@
             type="button"
             (click)="jumpToEnd()"
             [disabled]="currentStep() >= totalMoves()"
-            class="replay-transport-btn px-2.5 sm:px-3.5 py-1 sm:py-2 bg-white border-2 border-black text-black font-mono font-black text-xs sm:text-sm uppercase shadow-[2px_2px_0px_#000] disabled:opacity-40 disabled:cursor-not-allowed hover:not-disabled:bg-neutral-100 active:not-disabled:translate-x-[1px] active:not-disabled:translate-y-[1px] cursor-pointer"
+            class="replay-transport-btn px-2.5 sm:px-3.5 py-1 sm:py-2 bg-white border-2 border-black text-black font-black text-xs sm:text-sm uppercase shadow-[2px_2px_0px_#000] disabled:opacity-40 disabled:cursor-not-allowed hover:not-disabled:bg-neutral-100 active:not-disabled:translate-x-[1px] active:not-disabled:translate-y-[1px] cursor-pointer"
             title="End (End)"
           >
             &gt;|
@@ -217,9 +217,9 @@
         </div>
 
         <div
-          class="replay-speed-container flex items-center gap-1 sm:gap-1.5 text-xs sm:text-sm font-mono font-black justify-center w-full sm:w-auto"
+          class="replay-speed-container flex items-center gap-1 sm:gap-1.5 text-xs sm:text-sm tabular-nums font-black justify-center w-full sm:w-auto"
         >
-          <span class="replay-speed-label text-neutral-500 mr-0.5 uppercase text-[11px] sm:text-xs">Speed:</span>
+          <span class="replay-speed-label text-neutral-600 mr-0.5 uppercase text-[11px] sm:text-xs">Speed:</span>
           @for (spd of [0.5, 1, 2, 4]; track spd) {
             <button
               type="button"
@@ -237,7 +237,7 @@
       </div>
 
       <div
-        class="replay-legend hidden md:flex mt-2 pt-1.5 border-t border-neutral-200 items-center justify-between gap-2 text-xs font-mono text-neutral-500"
+        class="replay-legend hidden md:flex mt-2 pt-1.5 border-t border-neutral-200 items-center justify-between gap-2 text-xs tabular-nums text-neutral-600"
       >
         <div class="flex items-center gap-3">
           <span

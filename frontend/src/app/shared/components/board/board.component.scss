@@ -408,6 +408,42 @@
     z-index: 4;
   }
 
+  &.recent-move.hit {
+    outline-color: #f97316 !important;
+    animation: sunk-flash 0.4s steps(4) 1;
+  }
+
+  &.recent-sunk {
+    z-index: 4;
+    animation: sunk-flash 0.4s steps(4) 1;
+  }
+
+  &.fx-surveillance::before,
+  &.fx-attack::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    animation: drone-pulse 0.45s steps(5) var(--fx-delay, 0ms) 1;
+  }
+
+  &.fx-surveillance::before {
+    background: #06b6d4;
+    animation-duration: 0.65s;
+    animation-timing-function: steps(7);
+    animation-delay: calc(100ms + var(--fx-delay, 0ms));
+  }
+
+  &.fx-attack::before {
+    background: #f97316;
+  }
+
+  &.fx-attack.miss::before {
+    background: #94a3b8;
+  }
+
+
   &.drone-preview {
     background: rgba(250, 204, 21, 0.35) !important;
     background-image: none !important;
@@ -636,7 +672,7 @@
 
 @media (min-width: 1920px) and (max-width: 2559px) {
   :host {
-    --cell-size: clamp(52px, min(3.2vw, 5.4vh), 66px);
+    --cell-size: clamp(52px, min(3.4vw, 5.9vh), 72px);
     --coord-size: clamp(26px, calc(var(--cell-size) * 0.5), 32px);
   }
 
@@ -649,7 +685,7 @@
 
 @media (min-width: 1400px) and (max-width: 1919px) {
   :host {
-    --cell-size: clamp(44px, min(3.3vw, 5.2vh), 54px);
+    --cell-size: clamp(44px, min(3.5vw, 5.7vh), 60px);
     --coord-size: clamp(22px, calc(var(--cell-size) * 0.5), 26px);
   }
 
@@ -660,7 +696,7 @@
 
 @media (min-width: 1200px) and (max-width: 1399px) {
   :host {
-    --cell-size: clamp(40px, min(3.7vw, 5.2vh), 48px);
+    --cell-size: clamp(40px, min(3.8vw, 5.6vh), 52px);
     --coord-size: clamp(20px, calc(var(--cell-size) * 0.5), 24px);
   }
 
@@ -714,5 +750,36 @@
     max-width: calc(100vw - 1.5rem);
     margin: 0 auto;
     box-shadow: 3px 3px 0px #000000;
+  }
+}
+
+@keyframes drone-pulse {
+  0%,
+  50% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes sunk-flash {
+  0% {
+    filter: brightness(3.5) saturate(3);
+  }
+  50% {
+    filter: brightness(1.8);
+  }
+  100% {
+    filter: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cell.fx-surveillance::before,
+  .cell.fx-attack::before,
+  .cell.recent-move,
+  .cell.recent-sunk {
+    animation: none !important;
   }
 }

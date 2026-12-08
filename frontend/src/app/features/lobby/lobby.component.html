@@ -9,18 +9,10 @@
     </div>
 
     <div class="flex items-center justify-center gap-2">
-      <app-icon name="pixel-bracket-left" [size]="28" class="text-black hidden sm:block"></app-icon>
       <h1 class="text-3xl sm:text-4xl font-extrabold uppercase tracking-tight text-black">
         Sea Battle
       </h1>
-      <app-icon
-        name="pixel-bracket-right"
-        [size]="28"
-        class="text-black hidden sm:block"
-      ></app-icon>
     </div>
-
-    <p class="text-sm font-medium text-neutral-600 mt-2">Select a game mode to start playing</p>
   </header>
 
   <div class="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl 2xl:max-w-5xl mx-auto">
@@ -35,7 +27,7 @@
           <h2 class="text-xl font-bold uppercase tracking-tight text-black">Quick Match</h2>
         </div>
         <p class="text-sm text-neutral-600 mb-6 leading-relaxed">
-          Find a random online opponent to play against.
+          Get matched with a random online player.
         </p>
 
         @if (isSearching()) {
@@ -48,7 +40,7 @@
                 >Searching...</span
               >
             </div>
-            <span class="text-xs font-mono font-bold text-black">
+            <span class="text-xs tabular-nums font-bold text-black">
               Position: {{ queuePosition() ?? '1' }}
             </span>
           </div>
@@ -86,7 +78,7 @@
           <h2 class="text-xl font-bold uppercase tracking-tight text-black">Play with Friend</h2>
         </div>
         <p class="text-sm text-neutral-600 mb-6 leading-relaxed">
-          Create a private game room and share the invite code.
+          Create a private room and share the code.
         </p>
       </div>
 
@@ -117,7 +109,7 @@
           <h2 class="text-xl font-bold uppercase tracking-tight text-black">Play vs Bot</h2>
         </div>
         <p class="text-sm text-neutral-600 leading-relaxed">
-          Practice against the computer. It starts instantly and uses drones.
+          Starts instantly. The bot uses drones.
         </p>
       </div>
 
@@ -151,14 +143,14 @@
           type="text"
           [(ngModel)]="inviteInput"
           (ngModelChange)="onInviteInputChange($event)"
-          placeholder="Enter room code or paste invite link..."
+          placeholder="Room code or invite link"
           aria-label="Room code or invite link"
-          class="flex-1 rounded-none bg-neutral-50 border-2 border-black px-3.5 py-2 text-sm text-black font-mono placeholder:text-neutral-400 focus:outline-none focus:bg-white w-full"
+          class="flex-1 rounded-none bg-neutral-50 border-2 border-black px-3.5 py-2 text-sm text-black font-mono placeholder:text-neutral-500 focus:outline-none focus:bg-white w-full"
           (keyup.enter)="joinPrivateMatch()"
         />
       </div>
       <app-button
-        variant="primary"
+        variant="secondary"
         size="md"
         class="w-full sm:w-auto shrink-0"
         className="w-full sm:w-auto"

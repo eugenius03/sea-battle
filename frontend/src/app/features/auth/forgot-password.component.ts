@@ -16,7 +16,7 @@ import { IconComponent } from '@shared/components/icon/icon.component';
         class="border-2 border-black shadow-[6px_6px_0px_#000] w-full max-w-sm p-6 sm:p-8 bg-white"
       >
         <h1 class="text-xl font-extrabold uppercase tracking-tight text-black">Forgot password</h1>
-        <p class="text-xs font-semibold text-neutral-500 mt-2 mb-5 uppercase tracking-wider">
+        <p class="text-xs font-semibold text-neutral-600 mt-2 mb-5 uppercase tracking-wider">
           Enter the verified email on your account and we will send a reset link.
         </p>
 
@@ -43,8 +43,8 @@ import { IconComponent } from '@shared/components/icon/icon.component';
                 name="email"
                 type="email"
                 [(ngModel)]="email"
-                placeholder="commander@navy.mil"
-                class="w-full pl-9 pr-3 py-2 bg-neutral-50 border-2 border-black text-black font-mono text-sm placeholder:text-neutral-400 focus:outline-none focus:bg-white transition-colors"
+                placeholder="name@example.com"
+                class="w-full pl-9 pr-3 py-2 bg-neutral-50 border-2 border-black text-black text-sm placeholder:text-neutral-500 focus:outline-none focus:bg-white transition-colors"
                 autocomplete="email"
                 spellcheck="false"
               />

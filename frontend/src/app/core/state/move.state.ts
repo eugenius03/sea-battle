@@ -19,6 +19,8 @@ export class MoveState {
 
   readonly playerMoves = signal<MoveResponse[]>([]);
   readonly opponentMoves = signal<MoveResponse[]>([]);
+  readonly lastPlayerBatch = signal<number>(0);
+  readonly lastOpponentBatch = signal<number>(0);
   readonly hoveredEnemyCell = signal<{ x: number; y: number } | null>(null);
   readonly selectedMoveType = signal<MoveType>('STANDARD');
   readonly droneUsage = signal<Record<MoveType, number>>(initialDroneUsage());
@@ -39,6 +41,8 @@ export class MoveState {
   ): void {
     this.playerMoves.set(playerMoves);
     this.opponentMoves.set(opponentMoves);
+    this.lastPlayerBatch.set(0);
+    this.lastOpponentBatch.set(0);
     if (droneUsage) {
       this.droneUsage.set(droneUsage);
     }
@@ -46,6 +50,7 @@ export class MoveState {
 
   appendOpponentMoves(responses: MoveResponse[]): void {
     this.opponentMoves.update((prev) => [...prev, ...responses]);
+    this.lastOpponentBatch.set(responses.length);
     if (responses.some((r) => r.moveResult === 'FINISHED')) {
       this.match.matchStatus.set('FINISHED');
       this.match.winnerPlayerId.set('opponent');
@@ -69,6 +74,7 @@ export class MoveState {
         this.isFiring.set(false);
         this.match.currentTurnPlayerId.set(currentTurnPlayerId);
         this.playerMoves.update((prev) => [...prev, ...responses]);
+        this.lastPlayerBatch.set(responses.length);
         if (responses.some((r) => r.moveResult === 'FINISHED')) {
           this.match.matchStatus.set('FINISHED');
           this.match.winnerPlayerId.set(this.match.matchPlayerId());
@@ -91,6 +97,8 @@ export class MoveState {
   reset(): void {
     this.playerMoves.set([]);
     this.opponentMoves.set([]);
+    this.lastPlayerBatch.set(0);
+    this.lastOpponentBatch.set(0);
     this.hoveredEnemyCell.set(null);
     this.selectedMoveType.set('STANDARD');
     this.droneUsage.set(initialDroneUsage());
