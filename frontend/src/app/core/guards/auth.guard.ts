@@ -33,3 +33,16 @@ export const guestGuard: CanActivateFn = (route) => {
 
   return true;
 };
+
+export const sessionGuard: CanActivateFn = () => {
+  const authState = inject(AuthState);
+  const router = inject(Router);
+
+  if (authState.isAuthenticated()) {
+    return true;
+  }
+
+  return authState
+    .loadCurrentUser()
+    .pipe(map(() => (authState.backendUnavailable() ? router.parseUrl('/unavailable') : true)));
+};

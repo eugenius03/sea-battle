@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { authGuard, guestGuard } from '@core/guards/auth.guard';
+import { authGuard, guestGuard, sessionGuard } from '@core/guards/auth.guard';
 
 export const routes: Routes = [
   {
@@ -34,7 +34,7 @@ export const routes: Routes = [
   },
   {
     path: 'lobby',
-    canActivate: [authGuard],
+    canActivate: [sessionGuard],
     loadComponent: () => import('@features/lobby/lobby.component').then((m) => m.LobbyComponent),
   },
   {

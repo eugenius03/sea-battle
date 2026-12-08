@@ -9,11 +9,12 @@ import { ToastService } from '@shared/components/toast/toast.service';
 import { ButtonComponent } from '@shared/components/button/button.component';
 import { IconComponent } from '@shared/components/icon/icon.component';
 import { extractInviteCode } from '@shared/utils/invite.util';
+import { GuestMode, GuestPlay, WelcomeComponent } from './welcome.component';
 
 @Component({
   selector: 'app-lobby',
   standalone: true,
-  imports: [FormsModule, ButtonComponent, IconComponent],
+  imports: [FormsModule, ButtonComponent, IconComponent, WelcomeComponent],
   templateUrl: './lobby.component.html',
 })
 export class LobbyComponent implements OnDestroy {
@@ -30,6 +31,8 @@ export class LobbyComponent implements OnDestroy {
   readonly joiningMatch = signal<boolean>(false);
   readonly creatingBotMatch = signal<boolean>(false);
 
+  readonly startingAsGuest = signal<GuestMode | null>(null);
+
   inviteInput = '';
   private matchmakingSub: Subscription | null = null;
 
@@ -37,12 +40,33 @@ export class LobbyComponent implements OnDestroy {
     const joinParam =
       this.route.snapshot.queryParamMap.get('join') ||
       this.route.snapshot.queryParamMap.get('code');
-    if (joinParam) {
+    if (joinParam && !this.authState.isAuthenticated()) {
+      this.router.navigate(['/auth'], { queryParams: { returnUrl: this.router.url } });
+    } else if (joinParam) {
       this.inviteInput = extractInviteCode(joinParam);
       if (this.inviteInput) {
         this.joinPrivateMatch();
       }
     }
+  }
+
+  playAsGuest({ nickname, mode }: GuestPlay): void {
+    this.startingAsGuest.set(mode);
+    this.authState.guestLogin(nickname).subscribe({
+      next: (user) => {
+        if (user) {
+          if (mode === 'bot') this.playAgainstBot();
+          else this.createPrivateMatch();
+        } else {
+          this.startingAsGuest.set(null);
+          this.toast.error('Failed to establish guest session.');
+        }
+      },
+      error: (err) => {
+        this.startingAsGuest.set(null);
+        this.toast.error(err?.error?.message || 'Failed to enter as guest.');
+      },
+    });
   }
 
   startMatchmaking(): void {
@@ -76,7 +100,7 @@ export class LobbyComponent implements OnDestroy {
         if (!this.isSearching()) return;
 
         this.matchService.findGame().subscribe({
-          error: (err) => {
+          error: () => {
             this.toast.error('Failed to join matchmaking queue.');
             this.cancelMatchmaking();
           },
@@ -104,7 +128,8 @@ export class LobbyComponent implements OnDestroy {
         this.creatingMatch.set(false);
         this.router.navigate(['/game', res.inviteToken]);
       },
-      error: (err) => {
+      error: () => {
+        this.startingAsGuest.set(null);
         this.creatingMatch.set(false);
         this.toast.error('Failed to create private match.');
       },
@@ -119,6 +144,7 @@ export class LobbyComponent implements OnDestroy {
         this.router.navigate(['/game', res.inviteToken]);
       },
       error: () => {
+        this.startingAsGuest.set(null);
         this.creatingBotMatch.set(false);
         this.toast.error('Failed to start a game against the bot.');
       },

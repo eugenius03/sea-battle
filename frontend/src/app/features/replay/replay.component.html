@@ -1,7 +1,7 @@
 <div class="w-full max-w-[2400px] 3xl:max-w-[2800px] mx-auto px-3 sm:px-6 lg:px-8 py-1 sm:py-1.5 lg:py-1 animate-fade-in">
   @if (loading()) {
     <div class="border-2 border-black bg-white p-8 sm:p-12 text-center shadow-[4px_4px_0px_#000]">
-      <app-icon name="spinner" [size]="32" class="animate-spin text-black mb-3"></app-icon>
+      <app-icon name="spinner" [size]="32" class="animate-pixel-spin text-black mb-3"></app-icon>
       <p class="font-extrabold uppercase tracking-wider text-sm text-neutral-600">
         Loading Tactical Replay...
       </p>
@@ -28,7 +28,7 @@
               [routerLink]="['/profile', focus]"
               class="replay-back-btn inline-flex items-center gap-1.5 px-3 py-1 text-xs sm:text-sm font-bold uppercase tracking-wider bg-white text-black border-2 border-black shadow-[2px_2px_0px_#000] hover:translate-x-[1px] hover:translate-y-[1px] transition-transform shrink-0"
             >
-              <app-icon name="pixel-bracket-left" [size]="16"></app-icon>
+              <app-icon name="arrow-left" [size]="16"></app-icon>
               <span>Back</span>
             </a>
           } @else {
@@ -36,7 +36,7 @@
               routerLink="/lobby"
               class="replay-back-btn inline-flex items-center gap-1.5 px-3 py-1 text-xs sm:text-sm font-bold uppercase tracking-wider bg-white text-black border-2 border-black shadow-[2px_2px_0px_#000] hover:translate-x-[1px] hover:translate-y-[1px] transition-transform shrink-0"
             >
-              <app-icon name="pixel-bracket-left" [size]="16"></app-icon>
+              <app-icon name="arrow-left" [size]="16"></app-icon>
               <span>Back</span>
             </a>
           }
@@ -44,7 +44,7 @@
           <div
             class="replay-badge inline-flex items-center gap-1.5 px-2.5 py-1 bg-black text-white text-xs sm:text-sm font-black uppercase tracking-wider border-2 border-black shadow-[2px_2px_0px_#000] shrink-0"
           >
-            <app-icon name="radar" [size]="14"></app-icon>
+            <app-icon name="history" [size]="14"></app-icon>
             <span>REPLAY</span>
           </div>
 

@@ -1,0 +1,92 @@
+<div class="flex-1 flex flex-col justify-center gap-10 px-4 sm:px-6 lg:px-8 py-8 w-full">
+  <div class="flex flex-col lg:flex-row items-center justify-center gap-10 lg:gap-16">
+    <div class="w-full max-w-md text-center lg:text-left">
+      <h1 class="text-4xl sm:text-5xl font-extrabold uppercase tracking-tight text-black">
+        Sea Battle
+      </h1>
+      <p class="text-lg font-medium text-neutral-600 mt-3">Place your fleet. Sink theirs.</p>
+
+      <form (ngSubmit)="submit('bot')" class="mt-8 space-y-3">
+        <div class="flex items-stretch gap-2">
+          <label for="nickname" class="sr-only">Nickname</label>
+          <input
+            id="nickname"
+            name="nickname"
+            type="text"
+            [(ngModel)]="nickname"
+            placeholder="Pick a nickname"
+            maxlength="30"
+            autocomplete="off"
+            spellcheck="false"
+            class="flex-1 min-w-0 bg-white border-2 border-black px-3 py-2 text-sm font-bold text-black"
+          />
+          <app-button
+            variant="secondary"
+            size="sm"
+            title="Reroll random nickname"
+            (clicked)="reroll()"
+          >
+            <app-icon name="dice" [size]="16"></app-icon>
+          </app-button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <app-button
+            type="submit"
+            variant="primary"
+            size="lg"
+            class="block"
+            className="w-full"
+            [loading]="loading() === 'bot'"
+            [disabled]="!nickname.trim() || loading() === 'friend'"
+          >
+            PLAY VS BOT
+          </app-button>
+          <app-button
+            variant="secondary"
+            size="lg"
+            class="block"
+            className="w-full"
+            [loading]="loading() === 'friend'"
+            [disabled]="!nickname.trim() || loading() === 'bot'"
+            (clicked)="submit('friend')"
+          >
+            WITH A FRIEND
+          </app-button>
+        </div>
+      </form>
+
+      <p class="text-sm text-neutral-600 mt-3">
+        No account needed.
+        <a routerLink="/auth" class="font-bold text-black underline">Sign in</a>
+        to find random opponents.
+      </p>
+    </div>
+
+    <app-demo-board class="block"></app-demo-board>
+  </div>
+
+  <ul class="grid grid-cols-1 sm:grid-cols-3 gap-6 w-full max-w-3xl mx-auto">
+    <li class="flex items-start gap-3">
+      <app-icon name="pixel-ship" [size]="24"></app-icon>
+      <p class="text-sm text-neutral-600">
+        <span class="block font-bold uppercase text-black">Place ships</span>
+        Arrange your fleet, then take turns firing.
+      </p>
+    </li>
+    <li class="flex items-start gap-3">
+      <app-icon name="radar" [size]="24"></app-icon>
+      <p class="text-sm text-neutral-600">
+        <span class="block font-bold uppercase text-black">Radar drone</span>
+        Scans a 3×3 area without damaging it.
+      </p>
+    </li>
+    <li class="flex items-start gap-3">
+      <app-icon name="drone" [size]="24"></app-icon>
+      <p class="text-sm text-neutral-600">
+        <span class="block font-bold uppercase text-black">Attack drone</span>
+        Strikes several cells in a 3×3 area.
+      </p>
+    </li>
+  </ul>
+</div>

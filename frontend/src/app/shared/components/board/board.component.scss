@@ -610,7 +610,7 @@
 
 @media (min-width: 2560px) {
   :host {
-    --cell-size: clamp(86px, min(3.4vw, 5.8vh), 125px);
+    --cell-size: max(30px, min(3.4vw, 125px, calc((100dvh - 20rem) / 10)));
     --coord-size: clamp(40px, calc(var(--cell-size) * 0.44), 56px);
   }
 
@@ -672,7 +672,7 @@
 
 @media (min-width: 1920px) and (max-width: 2559px) {
   :host {
-    --cell-size: clamp(52px, min(3.4vw, 5.9vh), 72px);
+    --cell-size: max(30px, min(3.4vw, 72px, calc((100dvh - 20rem) / 10)));
     --coord-size: clamp(26px, calc(var(--cell-size) * 0.5), 32px);
   }
 
@@ -685,7 +685,7 @@
 
 @media (min-width: 1400px) and (max-width: 1919px) {
   :host {
-    --cell-size: clamp(44px, min(3.5vw, 5.7vh), 60px);
+    --cell-size: max(30px, min(3.5vw, 60px, calc((100dvh - 20rem) / 10)));
     --coord-size: clamp(22px, calc(var(--cell-size) * 0.5), 26px);
   }
 
@@ -696,7 +696,7 @@
 
 @media (min-width: 1200px) and (max-width: 1399px) {
   :host {
-    --cell-size: clamp(40px, min(3.8vw, 5.6vh), 52px);
+    --cell-size: max(30px, min(3.8vw, 52px, calc((100dvh - 20rem) / 10)));
     --coord-size: clamp(20px, calc(var(--cell-size) * 0.5), 24px);
   }
 
@@ -707,7 +707,7 @@
 
 @media (min-width: 1025px) and (max-width: 1199px) {
   :host {
-    --cell-size: clamp(36px, min(3.6vw, 4.9vh), 44px);
+    --cell-size: max(30px, min(3.6vw, 44px, calc((100dvh - 20rem) / 10)));
     --coord-size: clamp(18px, calc(var(--cell-size) * 0.5), 22px);
   }
 

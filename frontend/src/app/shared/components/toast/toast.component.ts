@@ -21,7 +21,7 @@ export class ToastContainerComponent {
       case 'warning':
         return 'zap';
       default:
-        return 'pixel-anchor';
+        return 'pixel-ship';
     }
   }
 

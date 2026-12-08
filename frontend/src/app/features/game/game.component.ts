@@ -53,7 +53,6 @@ export class GameComponent implements OnDestroy {
   readonly showResultModal = signal<boolean>(false);
   readonly showInviteModal = signal<boolean>(false);
   readonly linkCopied = signal<boolean>(false);
-  readonly codeCopied = signal<boolean>(false);
 
   readonly inviteUrl = computed<string>(() => buildInviteUrl(this.matchState.inviteToken()));
 
@@ -338,18 +337,6 @@ export class GameComponent implements OnDestroy {
     }
   }
 
-  async copyToken(): Promise<void> {
-    const token = this.matchState.inviteToken();
-    if (token) {
-      const ok = await copyToClipboard(token);
-      if (ok) {
-        this.toast.info('Room code copied.');
-      } else {
-        this.toast.error('Failed to copy room code.');
-      }
-    }
-  }
-
   openInviteModal(): void {
     this.showInviteModal.set(true);
   }
@@ -368,19 +355,6 @@ export class GameComponent implements OnDestroy {
       setTimeout(() => this.linkCopied.set(false), 2000);
     } else {
       this.toast.error('Failed to copy invite link.');
-    }
-  }
-
-  async copyRoomCode(): Promise<void> {
-    const token = this.matchState.inviteToken();
-    if (!token) return;
-    const ok = await copyToClipboard(token);
-    if (ok) {
-      this.codeCopied.set(true);
-      this.toast.info('Room code copied.');
-      setTimeout(() => this.codeCopied.set(false), 2000);
-    } else {
-      this.toast.error('Failed to copy room code.');
     }
   }
 

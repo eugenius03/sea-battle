@@ -8,24 +8,15 @@
 
 @media (min-width: 2560px) {
   .combat-arena {
-    gap: 32px !important;
+    gap: 16px !important;
 
     .drones-console {
-      padding: 24px 36px !important;
+      padding: 14px 18px !important;
       border-width: 3.5px !important;
       box-shadow: 8px 8px 0px #000000 !important;
 
-      .drones-title {
-        font-size: 24px !important;
-        gap: 12px !important;
-
-        app-icon svg {
-          transform: scale(1.6) !important;
-        }
-      }
-
       .drone-btn {
-        padding: 14px 28px !important;
+        padding: 8px 20px !important;
         border-width: 3px !important;
         box-shadow: 4px 4px 0px #000000 !important;
         gap: 14px !important;
@@ -44,7 +35,7 @@
       }
 
       .drones-desc {
-        padding: 16px 24px !important;
+        padding: 10px 18px !important;
         font-size: 17px !important;
         border-width: 3px !important;
         box-shadow: 4px 4px 0px #000000 !important;

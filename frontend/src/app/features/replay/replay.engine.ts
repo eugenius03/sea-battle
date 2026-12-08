@@ -37,7 +37,6 @@ export function groupReplaySteps(
   while (i < moves.length) {
     const current = moves[i];
 
-    // Case 1: SURVEILLANCE_DRONE (3x3 scan bundled into 1 single replay step)
     if (current.moveType === 'SURVEILLANCE_DRONE') {
       const droneMoves: ReplayMoveResponse[] = [current];
       const shooter = current.shooterId;
@@ -66,7 +65,6 @@ export function groupReplaySteps(
       continue;
     }
 
-    // Case 2: ATTACK_DRONE (all salvo strikes + buffer misses bundled into 1 replay step)
     if (current.moveType === 'ATTACK_DRONE') {
       const droneMoves: ReplayMoveResponse[] = [current];
       const shooter = current.shooterId;
@@ -86,7 +84,6 @@ export function groupReplaySteps(
           droneMoves.push(next);
           i++;
         } else if (hasOriginFlags && next.isMoveOrigin === false && next.moveResult === 'MISS') {
-          // Surrounding buffer misses if a ship sank during attack drone
           droneMoves.push(next);
           i++;
         } else {
@@ -101,12 +98,10 @@ export function groupReplaySteps(
       continue;
     }
 
-    // Case 3: STANDARD move with origin flags
     if (hasOriginFlags) {
       if (current.isMoveOrigin !== false) {
         const stepMoves: ReplayMoveResponse[] = [current];
         i++;
-        // Absorb auto-generated buffer misses around a sunk ship (isMoveOrigin === false)
         while (i < moves.length && moves[i].isMoveOrigin === false) {
           stepMoves.push(moves[i]);
           i++;
@@ -251,11 +246,9 @@ export function buildReplayBoardCells(
   lastStep: ReplayStep | null,
   incomingShooterId: string,
 ): BoardCell[] {
-  // Only shots fired by the opponent at THIS player's board
   const incomingMoves = activeMoves.filter((m) => m.shooterId === incomingShooterId);
   const cells: BoardCell[] = [];
 
-  // Map ship cells
   const shipCellMap = new Map<string, number>();
   for (const ship of player.ships) {
     for (const c of getShipCells(ship)) {
@@ -263,7 +256,6 @@ export function buildReplayBoardCells(
     }
   }
 
-  // Determine which ships are completely sunk
   const sunkCellKeys = new Set<string>();
   const bufferMissKeys = new Set<string>();
 
@@ -272,7 +264,6 @@ export function buildReplayBoardCells(
       for (const c of getShipCells(ship)) {
         sunkCellKeys.add(cellKey(c.x, c.y));
       }
-      // Mark 1-cell buffer halo around sunk ship as misses
       for (const h of getHaloCells(getShipCells(ship))) {
         const haloKey = cellKey(h.x, h.y);
         if (!shipCellMap.has(haloKey)) bufferMissKeys.add(haloKey);
@@ -280,23 +271,19 @@ export function buildReplayBoardCells(
     }
   }
 
-  // Determine recent move target keys on THIS player's board
   const recentTargetKeys = new Set<string>();
   if (lastStep !== null && lastStep.primaryMove.shooterId === incomingShooterId) {
     if (lastStep.primaryMove.moveType === 'SURVEILLANCE_DRONE') {
-      // Highlight all 9 scan tiles
       for (const m of lastStep.allMoves) {
         recentTargetKeys.add(cellKey(m.targetX, m.targetY));
       }
     } else if (lastStep.primaryMove.moveType === 'ATTACK_DRONE') {
-      // Highlight all drone strikes
       for (const m of lastStep.allMoves) {
         if (m.moveType === 'ATTACK_DRONE') {
           recentTargetKeys.add(cellKey(m.targetX, m.targetY));
         }
       }
     } else {
-      // Standard shot: highlight the exact shot coordinate
       recentTargetKeys.add(cellKey(lastStep.primaryMove.targetX, lastStep.primaryMove.targetY));
     }
   }
@@ -323,7 +310,6 @@ export function buildReplayBoardCells(
         }
       }
 
-      // Render buffer misses around sunk ships
       if (bufferMissKeys.has(key)) {
         cell.isMiss = true;
       }
@@ -333,7 +319,6 @@ export function buildReplayBoardCells(
         cell.isSunk = true;
       }
 
-      // Damage or sinking supersedes surveillance detection
       if (cell.isHit || cell.isSunk) {
         cell.isSurveillance = false;
       }

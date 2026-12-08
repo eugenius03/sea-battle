@@ -1,165 +1,159 @@
-<div
-  class="flex-1 flex flex-col justify-center px-4 sm:px-6 lg:px-8 py-6 sm:py-8 max-w-5xl 2xl:max-w-6xl mx-auto w-full min-h-0"
->
-  <header class="mb-10 text-center animate-fade-in">
-    <div
-      class="inline-flex items-center justify-center p-3 mb-4 bg-black text-white shadow-[3px_3px_0px_#000]"
-    >
-      <app-icon name="pixel-ship" [size]="48" class="text-white"></app-icon>
-    </div>
+@if (!authState.isAuthenticated() || startingAsGuest()) {
+  <app-welcome [loading]="startingAsGuest()" (play)="playAsGuest($event)"></app-welcome>
+} @else {
+  <div
+    class="flex-1 flex flex-col justify-center px-4 sm:px-6 lg:px-8 py-6 sm:py-8 max-w-5xl 2xl:max-w-6xl mx-auto w-full min-h-0"
+  >
+    <header class="mb-10 text-center animate-fade-in">
+      <div
+        class="inline-flex items-center justify-center p-3 mb-4 bg-black text-white shadow-[3px_3px_0px_#000]"
+      >
+        <app-icon name="pixel-ship" [size]="48" class="text-white"></app-icon>
+      </div>
 
-    <div class="flex items-center justify-center gap-2">
-      <h1 class="text-3xl sm:text-4xl font-extrabold uppercase tracking-tight text-black">
-        Sea Battle
-      </h1>
-    </div>
-  </header>
+      <div class="flex items-center justify-center gap-2">
+        <h1 class="text-3xl sm:text-4xl font-extrabold uppercase tracking-tight text-black">
+          Sea Battle
+        </h1>
+      </div>
+    </header>
 
-  <div class="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl 2xl:max-w-5xl mx-auto">
-    <section
-      class="border-2 border-black shadow-[4px_4px_0px_#000] p-6 sm:p-8 flex flex-col justify-between bg-white relative animate-fade-in"
-    >
-      <div>
-        <div class="flex items-center gap-3 mb-3">
-          <div class="p-2 bg-black text-white">
-            <app-icon name="swords" [size]="20"></app-icon>
-          </div>
-          <h2 class="text-xl font-bold uppercase tracking-tight text-black">Quick Match</h2>
-        </div>
-        <p class="text-sm text-neutral-600 mb-6 leading-relaxed">
-          Get matched with a random online player.
-        </p>
-
-        @if (isSearching()) {
-          <div
-            class="bg-amber-100 border-2 border-black p-3.5 mb-6 flex items-center justify-between"
-          >
-            <div class="flex items-center gap-2.5">
-              <div class="w-2.5 h-2.5 bg-black animate-pulse"></div>
-              <span class="text-xs font-bold uppercase tracking-wider text-black"
-                >Searching...</span
-              >
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl 2xl:max-w-5xl mx-auto">
+      <section
+        class="border-2 border-black shadow-[4px_4px_0px_#000] p-6 sm:p-8 flex flex-col justify-between bg-white relative animate-fade-in"
+      >
+        <div>
+          <div class="flex items-center gap-3 mb-3">
+            <div class="p-2 bg-black text-white">
+              <app-icon name="swords" [size]="20"></app-icon>
             </div>
-            <span class="text-xs tabular-nums font-bold text-black">
-              Position: {{ queuePosition() ?? '1' }}
-            </span>
+            <h2 class="text-xl font-bold uppercase tracking-tight text-black">Quick Match</h2>
           </div>
-        }
-      </div>
-
-      <app-button
-        variant="primary"
-        size="lg"
-        class="w-full"
-        className="w-full"
-        [loading]="isSearching()"
-        [disabled]="joiningMatch() || creatingBotMatch()"
-        (clicked)="isSearching() ? cancelMatchmaking() : startMatchmaking()"
-      >
-        <span class="flex items-center gap-2 justify-center">
-          @if (!isSearching()) {
-            <app-icon name="swords" [size]="18"></app-icon>
-            FIND OPPONENT
-          } @else {
-            CANCEL SEARCH
-          }
-        </span>
-      </app-button>
-    </section>
-
-    <section
-      class="border-2 border-black shadow-[4px_4px_0px_#000] p-6 sm:p-8 flex flex-col justify-between bg-white relative animate-fade-in"
-    >
-      <div>
-        <div class="flex items-center gap-3 mb-3">
-          <div class="p-2 bg-black text-white">
-            <app-icon name="users" [size]="20"></app-icon>
+          <div class="grid mb-6">
+            <p
+              class="[grid-area:1/1] self-start text-sm text-neutral-600 leading-relaxed"
+              [class.invisible]="isSearching()"
+            >
+              Get matched with a random online player.
+            </p>
+            <div
+              class="[grid-area:1/1] bg-amber-100 border-2 border-black p-3 flex items-center justify-between"
+              [class.invisible]="!isSearching()"
+            >
+              <div class="flex items-center gap-2.5">
+                <div class="w-2.5 h-2.5 bg-black animate-pulse"></div>
+                <span class="text-xs font-bold uppercase tracking-wider text-black">Searching...</span>
+              </div>
+              <span class="text-xs tabular-nums font-bold text-black">
+                Position: {{ queuePosition() ?? '1' }}
+              </span>
+            </div>
           </div>
-          <h2 class="text-xl font-bold uppercase tracking-tight text-black">Play with Friend</h2>
         </div>
-        <p class="text-sm text-neutral-600 mb-6 leading-relaxed">
-          Create a private room and share the code.
-        </p>
-      </div>
 
-      <app-button
-        variant="secondary"
-        size="lg"
-        class="w-full"
-        className="w-full"
-        [loading]="creatingMatch()"
-        [disabled]="isSearching() || joiningMatch() || creatingBotMatch()"
-        (clicked)="createPrivateMatch()"
+        <app-button
+          variant="primary"
+          size="lg"
+          class="w-full"
+          className="w-full"
+          [disabled]="joiningMatch() || creatingBotMatch()"
+          (clicked)="isSearching() ? cancelMatchmaking() : startMatchmaking()"
+        >
+          <span class="flex items-center gap-2 justify-center">
+            @if (!isSearching()) {
+              <app-icon name="swords" [size]="18"></app-icon>
+              FIND OPPONENT
+            } @else {
+              CANCEL SEARCH
+            }
+          </span>
+        </app-button>
+      </section>
+
+      <section
+        class="border-2 border-black shadow-[4px_4px_0px_#000] p-6 sm:p-8 flex flex-col justify-between bg-white relative animate-fade-in"
       >
-        <span class="flex items-center gap-2 justify-center">
-          <app-icon name="plus" [size]="18"></app-icon>
-          CREATE ROOM
-        </span>
-      </app-button>
-    </section>
-
-    <section
-      class="md:col-span-2 border-2 border-black shadow-[4px_4px_0px_#000] p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6 bg-white relative animate-fade-in"
-    >
-      <div>
-        <div class="flex items-center gap-3 mb-3">
-          <div class="p-2 bg-black text-white">
-            <app-icon name="crosshair" [size]="20"></app-icon>
+        <div>
+          <div class="flex items-center gap-3 mb-3">
+            <div class="p-2 bg-black text-white">
+              <app-icon name="users" [size]="20"></app-icon>
+            </div>
+            <h2 class="text-xl font-bold uppercase tracking-tight text-black">Play with Friend</h2>
           </div>
-          <h2 class="text-xl font-bold uppercase tracking-tight text-black">Play vs Bot</h2>
+          <p class="text-sm text-neutral-600 mb-6 leading-relaxed">
+            Create a private room and share the link.
+          </p>
         </div>
-        <p class="text-sm text-neutral-600 leading-relaxed">
-          Starts instantly. The bot uses drones.
-        </p>
-      </div>
 
-      <app-button
-        variant="secondary"
-        size="lg"
-        class="w-full sm:w-auto shrink-0"
-        className="w-full sm:w-auto"
-        [loading]="creatingBotMatch()"
-        [disabled]="isSearching() || creatingMatch() || joiningMatch()"
-        (clicked)="playAgainstBot()"
-      >
-        <span class="flex items-center gap-2 justify-center">
-          <app-icon name="play" [size]="18"></app-icon>
-          PLAY VS BOT
-        </span>
-      </app-button>
-    </section>
-  </div>
+        <app-button
+          variant="secondary"
+          size="lg"
+          class="w-full"
+          className="w-full"
+          [loading]="creatingMatch()"
+          [disabled]="isSearching() || joiningMatch() || creatingBotMatch()"
+          (clicked)="createPrivateMatch()"
+        >
+          <span class="flex items-center gap-2 justify-center">
+            <app-icon name="plus" [size]="18"></app-icon>
+            CREATE ROOM
+          </span>
+        </app-button>
 
-  <section class="max-w-4xl mx-auto mt-6 animate-fade-in">
-    <div
-      class="border-2 border-black shadow-[4px_4px_0px_#000] p-4 flex flex-col sm:flex-row gap-3 items-center bg-white"
-    >
-      <div class="flex items-center gap-3 flex-1 w-full">
-        <div class="p-2 bg-black text-white shrink-0">
-          <app-icon name="link" [size]="18"></app-icon>
+        <div class="flex items-stretch gap-2 mt-4">
+          <input
+            id="inviteInput"
+            type="text"
+            [(ngModel)]="inviteInput"
+            (ngModelChange)="onInviteInputChange($event)"
+            placeholder="Paste invite link or code"
+            aria-label="Room code or invite link"
+            class="flex-1 min-w-0 bg-neutral-50 border-2 border-black px-3 py-2 text-sm text-black placeholder:text-neutral-500 focus:bg-white"
+            (keyup.enter)="joinPrivateMatch()"
+          />
+          <app-button
+            variant="secondary"
+            size="md"
+            class="shrink-0"
+            [disabled]="!inviteInput.trim() || isSearching() || creatingMatch() || creatingBotMatch()"
+            [loading]="joiningMatch()"
+            (clicked)="joinPrivateMatch()"
+          >
+            JOIN
+          </app-button>
         </div>
-        <input
-          id="inviteInput"
-          type="text"
-          [(ngModel)]="inviteInput"
-          (ngModelChange)="onInviteInputChange($event)"
-          placeholder="Room code or invite link"
-          aria-label="Room code or invite link"
-          class="flex-1 rounded-none bg-neutral-50 border-2 border-black px-3.5 py-2 text-sm text-black font-mono placeholder:text-neutral-500 focus:outline-none focus:bg-white w-full"
-          (keyup.enter)="joinPrivateMatch()"
-        />
-      </div>
-      <app-button
-        variant="secondary"
-        size="md"
-        class="w-full sm:w-auto shrink-0"
-        className="w-full sm:w-auto"
-        [disabled]="!inviteInput.trim() || isSearching() || creatingMatch() || creatingBotMatch()"
-        [loading]="joiningMatch()"
-        (clicked)="joinPrivateMatch()"
+      </section>
+
+      <section
+        class="md:col-span-2 border-2 border-black shadow-[4px_4px_0px_#000] p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6 bg-white relative animate-fade-in"
       >
-        JOIN ROOM
-      </app-button>
+        <div>
+          <div class="flex items-center gap-3 mb-3">
+            <div class="p-2 bg-black text-white">
+              <app-icon name="crosshair" [size]="20"></app-icon>
+            </div>
+            <h2 class="text-xl font-bold uppercase tracking-tight text-black">Play vs Bot</h2>
+          </div>
+          <p class="text-sm text-neutral-600 leading-relaxed">
+            Starts instantly. The bot uses drones.
+          </p>
+        </div>
+
+        <app-button
+          variant="secondary"
+          size="lg"
+          class="w-full sm:w-auto shrink-0"
+          className="w-full sm:w-auto"
+          [loading]="creatingBotMatch()"
+          [disabled]="isSearching() || creatingMatch() || joiningMatch()"
+          (clicked)="playAgainstBot()"
+        >
+          <span class="flex items-center gap-2 justify-center">
+            <app-icon name="play" [size]="18"></app-icon>
+            PLAY VS BOT
+          </span>
+        </app-button>
+      </section>
     </div>
-  </section>
-</div>
+  </div>
+}

@@ -4,19 +4,19 @@
       routerLink="/lobby"
       class="inline-flex items-center gap-2 px-3 py-1.5 text-xs sm:text-sm font-bold uppercase tracking-wider bg-white text-black border-2 border-black shadow-[2px_2px_0px_#000] hover:translate-x-[1px] hover:translate-y-[1px] transition-transform"
     >
-      <app-icon name="pixel-bracket-left" [size]="16"></app-icon>
+      <app-icon name="arrow-left" [size]="16"></app-icon>
       <span>Back to Lobby</span>
     </a>
   </div>
 
   @if (loading()) {
     <div class="border-2 border-black bg-white p-12 text-center shadow-[4px_4px_0px_#000]">
-      <app-icon name="spinner" [size]="32" class="animate-spin text-black mb-3"></app-icon>
+      <app-icon name="spinner" [size]="32" class="animate-pixel-spin text-black mb-3"></app-icon>
       <p class="font-extrabold uppercase tracking-wider text-sm text-neutral-600">Loading Profile...</p>
     </div>
   } @else if (user()) {
     <header class="border-2 border-black bg-white p-6 sm:p-8 shadow-[4px_4px_0px_#000] mb-6">
-      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+      <div class="flex flex-wrap items-center justify-between gap-6">
         <div class="flex items-center gap-4 min-w-0">
           <div
             class="w-16 h-16 sm:w-20 sm:h-20 bg-black text-white flex items-center justify-center font-black text-3xl sm:text-4xl uppercase border-2 border-black shadow-[3px_3px_0px_#000] shrink-0"
@@ -26,8 +26,12 @@
 
           <div class="min-w-0">
             <div class="flex flex-wrap items-center gap-2.5 mb-1.5">
-              <h1 class="text-2xl sm:text-3xl font-black uppercase tracking-tight text-black truncate">
-                {{ username() }}
+              <h1
+                class="min-w-0 sm:text-3xl font-black uppercase tracking-tight text-black [overflow-wrap:anywhere]"
+                [class.text-2xl]="username().length <= 16"
+                [class.text-lg]="username().length > 16"
+              >
+                @for (part of usernameParts(); track $index) {<span>{{ part }}</span><wbr />}
               </h1>
 
               @if (isGuest()) {
@@ -59,12 +63,12 @@
           </div>
         </div>
 
-        <div class="flex flex-col items-start lg:items-end gap-1.5 shrink-0">
+        <div class="flex flex-col items-start gap-1.5 max-w-full">
           <div class="flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-neutral-600">
             <app-icon name="swords" [size]="14" class="text-black"></app-icon>
             <span>LAST 10 MATCHES</span>
           </div>
-          <div class="flex items-center gap-1 sm:gap-1.5 p-1 bg-neutral-50 border-2 border-black shadow-[2px_2px_0px_#000] max-w-full overflow-x-auto sm:overflow-visible">
+          <div class="flex items-center gap-0.5 sm:gap-1.5 p-1 bg-neutral-50 border-2 border-black shadow-[2px_2px_0px_#000] max-w-full overflow-x-auto sm:overflow-visible">
             @for (slot of recentFormSlots(); track $index) {
               @if (slot === 'W') {
                 <div
@@ -144,7 +148,7 @@
 
     @if (stats(); as s) {
       <section class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mb-8">
-        <div class="border-2 border-black bg-white p-4 sm:p-5 shadow-[4px_4px_0px_#000] flex flex-col justify-between">
+        <div class="border-2 border-black bg-white p-4 sm:p-5 shadow-[4px_4px_0px_#000] flex flex-col">
           <div class="flex items-center justify-between mb-2">
             <span class="text-xs font-extrabold uppercase tracking-wider text-neutral-600">Battles</span>
             <app-icon name="pixel-ship" [size]="18" class="text-black"></app-icon>
@@ -161,7 +165,7 @@
           </div>
         </div>
 
-        <div class="border-2 border-black bg-white p-4 sm:p-5 shadow-[4px_4px_0px_#000] flex flex-col justify-between">
+        <div class="border-2 border-black bg-white p-4 sm:p-5 shadow-[4px_4px_0px_#000] flex flex-col">
           <div class="flex items-center justify-between mb-2">
             <span class="text-xs font-extrabold uppercase tracking-wider text-neutral-600">Win Rate</span>
             <app-icon name="award" [size]="18" class="text-black"></app-icon>
@@ -176,7 +180,7 @@
           </div>
         </div>
 
-        <div class="border-2 border-black bg-white p-4 sm:p-5 shadow-[4px_4px_0px_#000] flex flex-col justify-between">
+        <div class="border-2 border-black bg-white p-4 sm:p-5 shadow-[4px_4px_0px_#000] flex flex-col">
           <div class="flex items-center justify-between mb-2">
             <span class="text-xs font-extrabold uppercase tracking-wider text-neutral-600">Win Streak</span>
             <app-icon name="flame" [size]="18" class="text-amber-500"></app-icon>
@@ -191,7 +195,7 @@
           </div>
         </div>
 
-        <div class="border-2 border-black bg-white p-4 sm:p-5 shadow-[4px_4px_0px_#000] flex flex-col justify-between">
+        <div class="border-2 border-black bg-white p-4 sm:p-5 shadow-[4px_4px_0px_#000] flex flex-col">
           <div class="flex items-center justify-between mb-2">
             <span class="text-xs font-extrabold uppercase tracking-wider text-neutral-600">Accuracy</span>
             <app-icon name="crosshair" [size]="18" class="text-black"></app-icon>
@@ -214,7 +218,7 @@
       <div class="flex items-center justify-between gap-3 mb-5 pb-3 border-b-2 border-black">
         <div class="flex items-center gap-2 min-w-0">
           <div class="p-1.5 bg-black text-white shadow-[1px_1px_0px_#000] shrink-0">
-            <app-icon name="radar" [size]="16" class="text-white"></app-icon>
+            <app-icon name="history" [size]="16" class="text-white"></app-icon>
           </div>
           <h2 class="text-base sm:text-lg font-black uppercase tracking-tight text-black truncate">
             Match History
@@ -254,7 +258,7 @@
 
       @if (historyLoading()) {
         <div class="p-8 text-center">
-          <app-icon name="spinner" [size]="24" class="animate-spin text-black mb-2"></app-icon>
+          <app-icon name="spinner" [size]="24" class="animate-pixel-spin text-black mb-2"></app-icon>
           <p class="text-xs font-extrabold uppercase tracking-wider text-neutral-600">Loading Matches...</p>
         </div>
       } @else if (matchHistory().length === 0) {

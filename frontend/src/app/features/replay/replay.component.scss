@@ -6,7 +6,6 @@
   width: 100%;
 }
 
-/* Neo-brutalist custom styling for the scrubber slider track and thumb */
 .replay-slider {
   width: 100%;
   appearance: none;
@@ -39,7 +38,6 @@
   }
 }
 
-/* 2K Displays / Full HD+ (1920px to 2559px) */
 @media (min-width: 1920px) {
   .replay-header {
     padding: 10px 18px !important;
@@ -174,7 +172,6 @@
   }
 }
 
-/* 4K Displays / Ultrawide / High Res (2560px+) */
 @media (min-width: 2560px) {
   .replay-header {
     padding: 16px 28px !important;

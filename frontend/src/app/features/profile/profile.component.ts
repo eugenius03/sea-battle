@@ -32,6 +32,7 @@ export class ProfileComponent implements OnInit {
   readonly loading = signal<boolean>(true);
   readonly user = signal<UserResponse | PublicUserResponse | null>(null);
   readonly username = signal<string>('');
+  readonly usernameParts = computed(() => this.username().split(/(?<=_)/));
   readonly isMe = signal<boolean>(false);
 
   readonly historyLoading = signal<boolean>(false);
@@ -172,7 +173,7 @@ export class ProfileComponent implements OnInit {
         this.loading.set(false);
         this.loadHistory(userData.username, 0, true);
       },
-      error: (err) => {
+      error: () => {
         this.loading.set(false);
         this.toast.error('Failed to load profile');
       },
@@ -188,7 +189,7 @@ export class ProfileComponent implements OnInit {
         this.loading.set(false);
         this.loadHistory(userData.username, 0, true);
       },
-      error: (err) => {
+      error: () => {
         this.loading.set(false);
         this.toast.error('User not found');
       },

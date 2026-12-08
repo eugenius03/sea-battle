@@ -17,7 +17,7 @@ type VerifyStatus = 'loading' | 'success' | 'error';
       >
         @switch (status()) {
           @case ('loading') {
-            <app-icon name="spinner" [size]="32" class="animate-spin text-black mb-3"></app-icon>
+            <app-icon name="spinner" [size]="32" class="animate-pixel-spin text-black mb-3"></app-icon>
             <h1 class="text-xl font-extrabold uppercase tracking-tight text-black">
               Verifying email…
             </h1>
