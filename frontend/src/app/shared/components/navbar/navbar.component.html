@@ -1,3 +1,18 @@
+<ng-template #languageToggle>
+  <button
+    type="button"
+    (click)="toggleLanguage()"
+    [attr.aria-label]="i18n.t().nav.language"
+    class="border-2 border-black bg-neutral-100 hover:bg-neutral-200 px-2 py-1 text-xs font-bold uppercase text-black shadow-[2px_2px_0px_#000] active:translate-x-[1px] active:translate-y-[1px] active:shadow-[1px_1px_0px_#000] transition-all cursor-pointer select-none"
+  >
+    @if (i18n.language() === 'en') {
+      <span class="lang-label inline-block">УКР</span>
+    } @else {
+      <span class="lang-label inline-block">ENG</span>
+    }
+  </button>
+</ng-template>
+
 <nav class="fixed top-0 inset-x-0 z-50 h-14 border-b-2 border-black bg-white">
   <div
     class="h-full px-4 sm:px-6 lg:px-8 max-w-[1920px] 2xl:max-w-[2400px] mx-auto flex items-center justify-between"
@@ -9,7 +24,7 @@
         <app-icon name="pixel-ship" [size]="18" class="text-white"></app-icon>
       </div>
       <span class="font-extrabold text-black tracking-tight uppercase text-sm sm:text-base">
-        Sea Battle
+        {{ i18n.t().appName }}
       </span>
     </a>
 
@@ -17,7 +32,7 @@
       @if (authState.isAuthenticated()) {
         <a
           routerLink="/profile/me"
-          title="View Profile"
+          [title]="i18n.t().nav.viewProfile"
           class="flex items-center gap-2 bg-neutral-100 border-2 border-black px-2.5 py-1 hover:translate-x-[1px] hover:translate-y-[1px] shadow-[2px_2px_0px_#000] transition-transform cursor-pointer"
         >
           <div class="w-5 h-5 bg-black flex items-center justify-center">
@@ -30,10 +45,12 @@
           </span>
         </a>
 
+        <ng-container *ngTemplateOutlet="languageToggle"></ng-container>
+
         <app-button
           variant="secondary"
           size="sm"
-          title="Sign Out"
+          [title]="i18n.t().nav.signOut"
           className="!p-1.5"
           (clicked)="onSignOut()"
         >
@@ -44,8 +61,9 @@
           routerLink="/auth"
           class="bg-neutral-100 border-2 border-black px-3 py-1 text-xs font-bold uppercase text-black shadow-[2px_2px_0px_#000]"
         >
-          Sign in
+          {{ i18n.t().nav.signIn }}
         </a>
+        <ng-container *ngTemplateOutlet="languageToggle"></ng-container>
       }
     </div>
   </div>

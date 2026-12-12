@@ -10,13 +10,13 @@
       <div
         class="inline-flex items-center gap-2 bg-white border-2 border-black px-3 py-1.5 shadow-[2px_2px_0px_#000] text-xs font-mono font-bold"
       >
-        <span class="text-neutral-600 uppercase">Room:</span>
+        <span class="text-neutral-600 uppercase">{{ t().game.room }}</span>
         <span class="text-black font-extrabold">{{ matchState.inviteToken() }}</span>
         <button
           type="button"
           (click)="copyInviteLink()"
           class="p-1.5 sm:p-1 hover:bg-neutral-100 active:bg-neutral-200 cursor-pointer border border-black/30 flex items-center justify-center min-w-[28px] min-h-[28px]"
-          title="Copy invite link"
+          [title]="t().game.copyInvite"
         >
           <app-icon name="copy" [size]="14"></app-icon>
         </button>
@@ -31,14 +31,14 @@
       <div class="flex justify-center w-full lg:w-auto">
         <app-board
           boardId="player-board"
-          title="Your Board"
-          subtitle="Place your fleet"
+          [title]="t().game.yourBoard"
+          [subtitle]="t().game.placeFleet"
           [badge]="
             matchState.isPlayerReady()
-              ? 'Ready'
+              ? t().game.ready
               : shipState.allShipsPlaced()
-                ? 'All Placed'
-                : 'Placing'
+                ? t().game.allPlaced
+                : t().game.placing
           "
           [badgeType]="
             matchState.isPlayerReady()
@@ -75,9 +75,9 @@
           <div class="flex items-center justify-between mb-4 pb-2 border-b-2 border-black">
             <div>
               <h3 class="text-sm font-extrabold uppercase tracking-wider text-black">
-                Ships To Place
+                {{ t().game.shipsToPlace }}
               </h3>
-              <p class="text-xs text-neutral-600 mt-0.5">Click or drag onto your board</p>
+              <p class="text-xs text-neutral-600 mt-0.5">{{ t().game.dragHint }}</p>
             </div>
 
             @if (!matchState.isPlayerReady()) {
@@ -86,11 +86,15 @@
                 size="sm"
                 className="text-xs"
                 (clicked)="onRotateClicked()"
-                title="Rotate Orientation"
+                [title]="t().game.rotate"
               >
                 <span class="flex items-center gap-1.5">
                   <app-icon name="rotate-cw" [size]="16"></app-icon>
-                  {{ shipState.placementOrientation() === 'HORIZONTAL' ? 'HORIZ' : 'VERT' }}
+                  {{
+                    shipState.placementOrientation() === 'HORIZONTAL'
+                      ? t().game.horizontal
+                      : t().game.vertical
+                  }}
                 </span>
               </app-button>
             }
@@ -102,14 +106,14 @@
             >
               <span class="flex items-center gap-1.5 min-w-0 truncate">
                 <app-icon name="target" [size]="14"></app-icon>
-                <span class="truncate">Moving ship: click empty space to place</span>
+                <span class="truncate">{{ t().game.movingShip }}</span>
               </span>
               <button
                 type="button"
                 (click)="shipState.resetPlacementInteraction()"
                 class="px-2 py-0.5 bg-white border border-black hover:bg-neutral-100 active:bg-neutral-200 text-[10px] font-extrabold uppercase whitespace-nowrap cursor-pointer shadow-[1px_1px_0px_#000]"
               >
-                CANCEL
+                {{ t().game.cancel }}
               </button>
             </div>
           }
@@ -140,12 +144,12 @@
                     }
                   </div>
                   <span class="text-xs font-bold uppercase text-black">
-                    {{ entry.def.name }}
+                    {{ t().game.shipNames[entry.type] }}
                   </span>
                 </div>
 
                 <span class="text-xs tabular-nums font-bold px-2 py-0.5 border border-black bg-white">
-                  {{ remaining }} left
+                  {{ i18n.format(t().game.left, { count: remaining }) }}
                 </span>
               </div>
             }
@@ -160,11 +164,11 @@
                   className="w-full justify-center"
                   [loading]="shipState.isRandomizing()"
                   (clicked)="shipState.randomizeShips()"
-                  title="Randomize all ship placements"
+                  [title]="t().game.randomizeHint"
                 >
                   <span class="flex items-center justify-center gap-1.5">
                     <app-icon name="shuffle" [size]="16"></app-icon>
-                    RANDOMIZE
+                    {{ t().game.randomize }}
                   </span>
                 </app-button>
 
@@ -173,11 +177,11 @@
                   size="md"
                   className="w-full justify-center"
                   (clicked)="resetFleet()"
-                  title="Reset moving ship and reload fleet layout"
+                  [title]="t().game.resetHint"
                 >
                   <span class="flex items-center justify-center gap-1.5">
                     <app-icon name="rotate-cw" [size]="16"></app-icon>
-                    RESET
+                    {{ t().game.reset }}
                   </span>
                 </app-button>
               </div>
@@ -190,30 +194,30 @@
                 [disabled]="!gameFlow.canMarkReady()"
                 [loading]="gameFlow.isMarkingReady()"
                 (clicked)="gameFlow.markReady()"
-                title="Lock in fleet and prepare for battle"
+                [title]="t().game.readyForBattleHint"
               >
                 <span class="flex items-center justify-center gap-2">
                   <app-icon name="check" [size]="18"></app-icon>
-                  READY FOR BATTLE
+                  {{ t().game.readyForBattle }}
                 </span>
               </app-button>
 
               @if (shipState.allShipsPlaced() && matchState.matchStatus() === 'WAITING') {
                 <p class="text-[11px] font-bold text-amber-800 text-center uppercase tracking-wide">
-                  Waiting for opponent to join
+                  {{ t().game.waitingToJoin }}
                 </p>
               }
             </div>
           } @else {
             <div class="border-2 border-black bg-emerald-100 p-3.5 text-center">
               <p class="text-xs font-extrabold uppercase text-emerald-900 tracking-wider">
-                Fleet ready
+                {{ t().game.fleetReady }}
               </p>
               <p class="text-xs text-neutral-600 mt-1">
                 @if (matchState.isOpponentReady()) {
-                  Starting battle…
+                  {{ t().game.startingBattle }}
                 } @else {
-                  Waiting for opponent's fleet…
+                  {{ t().game.waitingFleet }}
                 }
               </p>
             </div>
@@ -226,10 +230,10 @@
           >
             <div>
               <p class="text-xs font-bold uppercase tracking-wider text-black mb-1">
-                Waiting for Opponent
+                {{ t().game.waitingOpponent }}
               </p>
               <p class="text-xs text-neutral-600">
-                Send your friend the invite link. You can keep placing ships while you wait.
+                {{ t().game.inviteText }}
               </p>
             </div>
             <app-button
@@ -240,7 +244,7 @@
             >
               <span class="flex items-center justify-center gap-2">
                 <app-icon name="qrcode" [size]="16"></app-icon>
-                INVITE LINK &amp; QR CODE
+                {{ t().game.inviteButton }}
               </span>
             </app-button>
           </div>
@@ -265,13 +269,11 @@
               [class.text-black]="boardView.isWinner()"
               [class.text-white]="!boardView.isWinner()"
             >
-              {{ boardView.isWinner() ? 'VICTORY' : 'DEFEAT' }}
+              {{ boardView.isWinner() ? t().game.victory : t().game.defeat }}
             </span>
             <span class="text-xs sm:text-sm font-bold text-neutral-800">
               {{
-                boardView.isWinner()
-                  ? 'Enemy fleet destroyed.'
-                  : 'Your fleet was sunk.'
+                boardView.isWinner() ? t().game.enemyDestroyed : t().game.fleetSunk
               }}
             </span>
             @if (
@@ -283,7 +285,7 @@
                 class="inline-flex items-center gap-1 text-xs font-black uppercase px-2 py-0.5 bg-amber-300 border-2 border-black animate-pulse shadow-[1px_1px_0px_#000]"
               >
                 <app-icon name="zap" [size]="14"></app-icon>
-                Opponent wants a rematch
+                {{ t().game.opponentWantsRematch }}
               </span>
             }
           </div>
@@ -294,16 +296,16 @@
               size="sm"
               [loading]="myRematchRequested()"
               (clicked)="requestRematch()"
-              title="Request or accept rematch"
+              [title]="t().game.rematchHint"
             >
               <span class="flex items-center gap-1.5">
                 <app-icon name="rotate-cw" [size]="14"></app-icon>
                 {{
                   myRematchRequested()
-                    ? 'WAITING...'
+                    ? t().game.rematchWaiting
                     : matchState.rematchRequestedByOpponent()
-                      ? 'ACCEPT REMATCH'
-                      : 'REMATCH'
+                      ? t().game.acceptRematch
+                      : t().game.rematch
                 }}
               </span>
             </app-button>
@@ -312,11 +314,11 @@
               variant="secondary"
               size="sm"
               (clicked)="exitMatch()"
-              title="Return to lobby"
+              [title]="t().game.lobbyHint"
             >
               <span class="flex items-center gap-1.5">
                 <app-icon name="log-out" [size]="14"></app-icon>
-                LOBBY
+                {{ t().game.lobby }}
               </span>
             </app-button>
           </div>
@@ -333,7 +335,7 @@
               <span
                 class="text-xs sm:text-sm 2xl:text-base font-extrabold uppercase tracking-wider text-black"
               >
-                Drones
+                {{ t().game.drones }}
               </span>
             </div>
 
@@ -351,16 +353,16 @@
                 [class.opacity-50]="!matchState.isItMyTurn()"
                 [class.cursor-not-allowed]="!matchState.isItMyTurn()"
                 class="drone-btn border-2 border-black px-2 sm:px-3.5 2xl:px-5 py-1.5 2xl:py-2.5 flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer transition-colors shadow-[2px_2px_0px_#000]"
-                title="Single cell shot"
+                [title]="t().game.fireHint"
               >
                 <app-icon name="crosshair" [size]="16"></app-icon>
                 <div class="flex flex-col text-left">
                   <span class="btn-label text-xs 2xl:text-sm font-bold uppercase leading-tight"
-                    >Fire</span
+                    >{{ t().game.fire }}</span
                   >
                   <span
                     class="btn-sub text-[0.6875rem] 2xl:text-xs tabular-nums opacity-80 leading-tight"
-                    >1 Cell</span
+                    >{{ t().game.oneCell }}</span
                   >
                 </div>
               </button>
@@ -384,17 +386,17 @@
                   !matchState.isItMyTurn() || moveState.surveillanceRemaining() === 0
                 "
                 class="drone-btn border-2 border-black px-2 sm:px-3.5 2xl:px-5 py-1.5 2xl:py-2.5 flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer transition-colors shadow-[2px_2px_0px_#000]"
-                title="Reveals ships in a 3×3 area"
+                [title]="t().game.radarHint"
               >
                 <app-icon name="radar" [size]="16"></app-icon>
                 <div class="flex flex-col text-left">
                   <span class="btn-label text-xs 2xl:text-sm font-bold uppercase leading-tight"
-                    >Radar</span
+                    >{{ t().game.radar }}</span
                   >
                   <span
                     class="btn-sub text-[0.6875rem] 2xl:text-xs tabular-nums font-bold leading-tight"
                   >
-                    {{ moveState.surveillanceRemaining() }} left
+                    {{ i18n.format(t().game.left, { count: moveState.surveillanceRemaining() }) }}
                   </span>
                 </div>
               </button>
@@ -418,17 +420,17 @@
                   !matchState.isItMyTurn() || moveState.attackDronesRemaining() === 0
                 "
                 class="drone-btn border-2 border-black px-2 sm:px-3.5 2xl:px-5 py-1.5 2xl:py-2.5 flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer transition-colors shadow-[2px_2px_0px_#000]"
-                title="Airstrikes random cells in a 3×3 area"
+                [title]="t().game.attackHint"
               >
                 <app-icon name="drone" [size]="16"></app-icon>
                 <div class="flex flex-col text-left">
                   <span class="btn-label text-xs 2xl:text-sm font-bold uppercase leading-tight"
-                    >Attack</span
+                    >{{ t().game.attack }}</span
                   >
                   <span
                     class="btn-sub text-[0.6875rem] 2xl:text-xs tabular-nums font-bold leading-tight"
                   >
-                    {{ moveState.attackDronesRemaining() }} left
+                    {{ i18n.format(t().game.left, { count: moveState.attackDronesRemaining() }) }}
                   </span>
                 </div>
               </button>
@@ -452,10 +454,10 @@
                   class="font-bold uppercase tracking-wider flex items-center gap-1.5 text-black"
                 >
                   <app-icon name="crosshair" [size]="14"></app-icon>
-                  Standard Fire:
+                  {{ t().game.standardFire }}
                 </span>
                 <span class="text-neutral-700">
-                  Single-target strike (1 cell). Directly attacks the targeted coordinate.
+                  {{ t().game.standardDesc }}
                 </span>
               }
               @case ('SURVEILLANCE_DRONE') {
@@ -463,11 +465,10 @@
                   class="font-bold uppercase tracking-wider flex items-center gap-1.5 text-cyan-800"
                 >
                   <app-icon name="radar" [size]="14"></app-icon>
-                  Surveillance Drone:
+                  {{ t().game.surveillanceTitle }}
                 </span>
                 <span class="text-cyan-900">
-                  Reconnaissance scan across a 3×3 area. Reveals any enemy vessels in the sector
-                  without damaging cells.
+                  {{ t().game.surveillanceDesc }}
                 </span>
               }
               @case ('ATTACK_DRONE') {
@@ -475,11 +476,10 @@
                   class="font-bold uppercase tracking-wider flex items-center gap-1.5 text-red-800"
                 >
                   <app-icon name="drone" [size]="14"></app-icon>
-                  Attack Drone:
+                  {{ t().game.attackTitle }}
                 </span>
                 <span class="text-red-900">
-                  Tactical airstrike across a 3×3 area. Bombards coordinates within the targeted
-                  sector.
+                  {{ t().game.attackDesc }}
                 </span>
               }
             }
@@ -493,14 +493,14 @@
         <div class="w-full flex flex-col items-center">
           <app-board
             boardId="player-board-combat"
-            title="Your Board"
-            subtitle="Defending fleet"
+            [title]="t().game.yourBoard"
+            [subtitle]="t().game.defendingFleet"
             [badge]="
               matchState.matchStatus() === 'FINISHED'
                 ? boardView.isWinner()
-                  ? 'Survived'
-                  : 'Sunk'
-                : 'Your fleet'
+                  ? t().game.survived
+                  : t().game.sunk
+                : t().game.yourFleet
             "
             [badgeType]="
               matchState.matchStatus() === 'FINISHED' && !boardView.isWinner() ? 'danger' : 'neutral'
@@ -515,18 +515,20 @@
         <div class="w-full flex flex-col items-center">
           <app-board
             boardId="enemy-board"
-            title="Enemy Board"
+            [title]="t().game.enemyBoard"
             [subtitle]="
-              matchState.matchStatus() === 'FINISHED' ? 'Enemy waters revealed' : 'Target waters'
+              matchState.matchStatus() === 'FINISHED'
+                ? t().game.enemyRevealed
+                : t().game.targetWaters
             "
             [badge]="
               matchState.matchStatus() === 'FINISHED'
                 ? boardView.isWinner()
-                  ? 'Destroyed'
-                  : 'Revealed'
+                  ? t().game.destroyed
+                  : t().game.revealed
                 : matchState.isItMyTurn()
-                  ? 'Your turn'
-                  : 'Opponent\'s turn'
+                  ? t().game.yourTurn
+                  : t().game.opponentTurn
             "
             [badgeType]="
               matchState.matchStatus() === 'FINISHED'
@@ -566,7 +568,7 @@
           type="button"
           (click)="closeResultModal()"
           class="absolute top-3 right-3 w-8 h-8 bg-neutral-100 hover:bg-neutral-200 border-2 border-black flex items-center justify-center font-black text-sm cursor-pointer shadow-[2px_2px_0px_#000] active:translate-x-[1px] active:translate-y-[1px] active:shadow-[1px_1px_0px_#000] transition-colors"
-          title="Close and view boards"
+          [title]="t().game.closeAndView"
         >
           <app-icon name="close" [size]="14"></app-icon>
         </button>
@@ -578,10 +580,10 @@
             <app-icon name="award" [size]="32" class="text-black"></app-icon>
           </div>
           <div class="flex items-center justify-center gap-2">
-            <h2 class="text-3xl font-black uppercase tracking-tight text-black">YOU WIN!</h2>
+            <h2 class="text-3xl font-black uppercase tracking-tight text-black">{{ t().game.youWin }}</h2>
           </div>
           <p class="text-sm text-neutral-600 font-bold mt-2">
-            Enemy fleet destroyed.
+            {{ t().game.enemyDestroyed }}
           </p>
         } @else {
           <div
@@ -590,10 +592,10 @@
             <app-icon name="pixel-skull" [size]="32" class="text-white"></app-icon>
           </div>
           <div class="flex items-center justify-center gap-2">
-            <h2 class="text-3xl font-black uppercase tracking-tight text-black">YOU LOSE</h2>
+            <h2 class="text-3xl font-black uppercase tracking-tight text-black">{{ t().game.youLose }}</h2>
           </div>
           <p class="text-sm text-neutral-600 font-bold mt-2">
-            Your fleet was sunk. Close this to review both boards.
+            {{ t().game.loseHint }}
           </p>
         }
 
@@ -602,7 +604,7 @@
             class="mt-5 bg-amber-200 border-2 border-black p-2.5 font-extrabold text-black uppercase text-xs animate-pulse shadow-[2px_2px_0px_#000] flex items-center justify-center gap-1.5"
           >
             <app-icon name="zap" [size]="14"></app-icon>
-            <span>Opponent wants a rematch</span>
+            <span>{{ t().game.opponentWantsRematch }}</span>
           </div>
         }
 
@@ -620,10 +622,10 @@
               <app-icon name="rotate-cw" [size]="16"></app-icon>
               {{
                 myRematchRequested()
-                  ? 'WAITING FOR OPPONENT...'
+                  ? t().game.rematchWaitingOpponent
                   : matchState.rematchRequestedByOpponent()
-                    ? 'ACCEPT REMATCH'
-                    : 'REMATCH'
+                    ? t().game.acceptRematch
+                    : t().game.rematch
               }}
             </span>
           </app-button>
@@ -633,11 +635,11 @@
             size="md"
             className="w-full sm:w-auto"
             (clicked)="closeResultModal()"
-            title="Inspect game boards"
+            [title]="t().game.viewBoardsHint"
           >
             <span class="flex items-center gap-1.5 justify-center">
               <app-icon name="target" [size]="16"></app-icon>
-              VIEW BOARDS
+              {{ t().game.viewBoards }}
             </span>
           </app-button>
 
@@ -646,11 +648,11 @@
             size="md"
             className="w-full sm:w-auto"
             (clicked)="exitMatch()"
-            title="Return to lobby"
+            [title]="t().game.lobbyHint"
           >
             <span class="flex items-center gap-1.5 justify-center">
               <app-icon name="log-out" [size]="16"></app-icon>
-              LOBBY
+              {{ t().game.lobby }}
             </span>
           </app-button>
         </div>
@@ -658,7 +660,7 @@
     </div>
   }
 
-  <app-modal [isOpen]="showInviteModal()" title="Invite Opponent" (closed)="closeInviteModal()">
+  <app-modal [isOpen]="showInviteModal()" [title]="t().game.inviteTitle" (closed)="closeInviteModal()">
     <div class="flex flex-col gap-5">
       <div
         class="flex flex-col items-center justify-center p-4 bg-neutral-50 border-2 border-black shadow-[3px_3px_0px_#000]"
@@ -668,7 +670,7 @@
           class="w-44 h-44 sm:w-52 sm:h-52 flex items-center justify-center"
         ></div>
         <p class="mt-2 text-[11px] tabular-nums font-bold text-neutral-600 uppercase tracking-wider">
-          Scan QR Code to join match
+          {{ t().game.scanQr }}
         </p>
       </div>
 
@@ -677,7 +679,7 @@
           for="inviteUrl"
           class="block text-xs font-bold uppercase tracking-wider text-neutral-700 mb-1.5"
         >
-          Invite Link
+          {{ t().game.inviteLink }}
         </label>
         <div class="flex items-stretch gap-2">
           <input
@@ -691,11 +693,11 @@
             variant="primary"
             size="sm"
             (clicked)="copyInviteLink()"
-            title="Copy invite link"
+            [title]="t().game.copyInvite"
           >
             <span class="flex items-center gap-1.5 whitespace-nowrap">
               <app-icon [name]="linkCopied() ? 'check' : 'copy'" [size]="14"></app-icon>
-              {{ linkCopied() ? 'COPIED' : 'COPY' }}
+              {{ linkCopied() ? t().game.copied : t().game.copy }}
             </span>
           </app-button>
         </div>
@@ -703,7 +705,7 @@
 
       <div class="pt-2 border-t-2 border-black/20 flex justify-end">
         <app-button variant="secondary" size="sm" (clicked)="closeInviteModal()">
-          CLOSE
+          {{ t().game.close }}
         </app-button>
       </div>
     </div>

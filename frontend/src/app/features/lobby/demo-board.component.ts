@@ -1,8 +1,9 @@
-import { Component, computed, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { BoardCell, SHIP_DEFINITIONS } from '@core/models/game.model';
 import { BoardComponent } from '@shared/components/board/board.component';
 import { ButtonComponent } from '@shared/components/button/button.component';
 import { cellKey, GRID_SIZE } from '@shared/utils/board.util';
+import { I18nService } from '@core/i18n/i18n.service';
 
 function randomFleet(): string[][] {
   const sizes = Object.values(SHIP_DEFINITIONS).flatMap((d) =>
@@ -41,16 +42,20 @@ function randomFleet(): string[][] {
     <div class="flex flex-col items-center gap-3">
       <app-board
         boardId="demo-board"
-        title="Try a shot"
-        [badge]="shipsLeft() ? shipsLeft() + ' ships left' : 'Fleet destroyed'"
+        [title]="t().demo.title"
+        [badge]="shipsLeft() ? i18n.plural(t().demo.shipsLeft, shipsLeft()) : t().demo.destroyed"
         [cells]="cells()"
         (cellClick)="fire($event)"
       ></app-board>
-      <app-button variant="secondary" size="sm" (clicked)="reset()">NEW FLEET</app-button>
+      <app-button variant="secondary" size="sm" (clicked)="reset()">{{
+        t().demo.newFleet
+      }}</app-button>
     </div>
   `,
 })
 export class DemoBoardComponent {
+  readonly i18n = inject(I18nService);
+  readonly t = this.i18n.t;
   private readonly fleet = signal(randomFleet());
   private readonly shots = signal<string[]>([]);
 

@@ -1,5 +1,14 @@
-import { Component, EventEmitter, HostListener, Input, OnDestroy, Output } from '@angular/core';
+import {
+  Component,
+  EventEmitter,
+  HostListener,
+  inject,
+  Input,
+  OnDestroy,
+  Output,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { I18nService } from '@core/i18n/i18n.service';
 import { BoardCell } from '@core/models/game.model';
 import { IconComponent } from '../icon/icon.component';
 
@@ -20,6 +29,8 @@ function createSafeDragEvent(type: string): DragEvent {
   styleUrl: './board.component.scss',
 })
 export class BoardComponent implements OnDestroy {
+  private readonly i18n = inject(I18nService);
+
   @Input() boardId = 'board';
   @Input() title = 'Board';
   @Input() subtitle = '';
@@ -49,13 +60,14 @@ export class BoardComponent implements OnDestroy {
   getCellAriaLabel(cell: BoardCell): string {
     const col = this.columns[cell.x] ?? cell.x;
     const row = cell.y + 1;
-    let state = 'water';
-    if (cell.isSunk) state = 'sunk ship';
-    else if (cell.isHit) state = 'hit';
-    else if (cell.isMiss) state = 'miss';
-    else if (cell.hasShip) state = 'ship';
-    else if (cell.isSurveillance) state = 'scanned';
-    return `Coordinate ${col}${row}, ${state}`;
+    const labels = this.i18n.t().board;
+    let state = labels.water;
+    if (cell.isSunk) state = labels.sunk;
+    else if (cell.isHit) state = labels.hit;
+    else if (cell.isMiss) state = labels.miss;
+    else if (cell.hasShip) state = labels.ship;
+    else if (cell.isSurveillance) state = labels.scanned;
+    return this.i18n.format(labels.coordinate, { cell: `${col}${row}`, state });
   }
 
   private touchStartX = 0;

@@ -2,6 +2,7 @@ import { Component, inject, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { AuthService } from '@core/services/auth.service';
 import { AuthState } from '@core/state/auth.state';
+import { I18nService } from '@core/i18n/i18n.service';
 import { IconComponent } from '@shared/components/icon/icon.component';
 
 type VerifyStatus = 'loading' | 'success' | 'error';
@@ -19,7 +20,7 @@ type VerifyStatus = 'loading' | 'success' | 'error';
           @case ('loading') {
             <app-icon name="spinner" [size]="32" class="animate-pixel-spin text-black mb-3"></app-icon>
             <h1 class="text-xl font-extrabold uppercase tracking-tight text-black">
-              Verifying email…
+              {{ t().verify.loading }}
             </h1>
           }
           @case ('success') {
@@ -29,31 +30,30 @@ type VerifyStatus = 'loading' | 'success' | 'error';
               <app-icon name="check" [size]="32"></app-icon>
             </div>
             <h1 class="text-xl font-extrabold uppercase tracking-tight text-black">
-              Email verified
+              {{ t().verify.verified }}
             </h1>
             <p class="text-xs font-semibold text-neutral-600 mt-2 uppercase tracking-wider">
-              You can now reset your password by email if you ever lose access.
+              {{ t().verify.verifiedHint }}
             </p>
             <a
               routerLink="/profile/me"
               class="inline-block mt-5 px-4 py-2 text-sm font-bold uppercase bg-black text-white border-2 border-black shadow-[3px_3px_0px_#000]"
             >
-              Go to profile
+              {{ t().verify.goProfile }}
             </a>
           }
           @case ('error') {
             <h1 class="text-xl font-extrabold uppercase tracking-tight text-black">
-              Link not valid
+              {{ t().verify.invalid }}
             </h1>
             <p class="text-xs font-semibold text-neutral-600 mt-2 uppercase tracking-wider">
-              This verification link is invalid, expired or already used. Request a new one from
-              your profile.
+              {{ t().verify.invalidHint }}
             </p>
             <a
               routerLink="/profile/me"
               class="inline-block mt-5 px-4 py-2 text-sm font-bold uppercase bg-black text-white border-2 border-black shadow-[3px_3px_0px_#000]"
             >
-              Go to profile
+              {{ t().verify.goProfile }}
             </a>
           }
         }
@@ -65,6 +65,7 @@ export class VerifyEmailComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly authService = inject(AuthService);
   private readonly authState = inject(AuthState);
+  protected readonly t = inject(I18nService).t;
 
   readonly status = signal<VerifyStatus>('loading');
 

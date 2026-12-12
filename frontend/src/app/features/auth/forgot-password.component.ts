@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import { AuthService } from '@core/services/auth.service';
 import { ToastService } from '@shared/components/toast/toast.service';
 import { ButtonComponent } from '@shared/components/button/button.component';
+import { I18nService } from '@core/i18n/i18n.service';
 import { IconComponent } from '@shared/components/icon/icon.component';
 
 @Component({
@@ -15,22 +16,21 @@ import { IconComponent } from '@shared/components/icon/icon.component';
       <div
         class="border-2 border-black shadow-[6px_6px_0px_#000] w-full max-w-sm p-6 sm:p-8 bg-white"
       >
-        <h1 class="text-xl font-extrabold uppercase tracking-tight text-black">Forgot password</h1>
+        <h1 class="text-xl font-extrabold uppercase tracking-tight text-black">{{ t().forgot.title }}</h1>
         <p class="text-xs font-semibold text-neutral-600 mt-2 mb-5 uppercase tracking-wider">
-          Enter the verified email on your account and we will send a reset link.
+          {{ t().forgot.hint }}
         </p>
 
         @if (sent()) {
           <p class="border-2 border-black bg-emerald-100 p-3 text-sm font-bold text-black mb-4">
-            If an account with that verified email exists, a reset link is on its way. The link is
-            valid for 1 hour.
+            {{ t().forgot.sent }}
           </p>
         }
 
         <form (ngSubmit)="onSubmit()" class="space-y-4">
           <div class="space-y-1.5">
             <label for="email" class="block text-xs font-bold text-black uppercase tracking-wider">
-              Email
+              {{ t().auth.email }}
             </label>
             <div class="relative">
               <div
@@ -59,7 +59,11 @@ import { IconComponent } from '@shared/components/icon/icon.component';
             [disabled]="loading() || cooldown() > 0 || !email.trim()"
             [loading]="loading()"
           >
-            {{ cooldown() > 0 ? 'RESEND IN ' + cooldown() + 'S' : 'SEND RESET LINK' }}
+            {{
+              cooldown() > 0
+                ? i18n.format(t().forgot.resendIn, { seconds: cooldown() })
+                : t().forgot.send
+            }}
           </app-button>
         </form>
 
@@ -67,7 +71,7 @@ import { IconComponent } from '@shared/components/icon/icon.component';
           routerLink="/auth"
           class="inline-block mt-5 text-[11px] font-bold uppercase tracking-wider text-neutral-600 underline hover:text-black"
         >
-          Back to sign in
+          {{ t().forgot.back }}
         </a>
       </div>
     </div>
@@ -76,6 +80,8 @@ import { IconComponent } from '@shared/components/icon/icon.component';
 export class ForgotPasswordComponent {
   private readonly authService = inject(AuthService);
   private readonly toast = inject(ToastService);
+  protected readonly i18n = inject(I18nService);
+  protected readonly t = this.i18n.t;
 
   private static readonly COOLDOWN_SECONDS = 30;
 
@@ -99,7 +105,7 @@ export class ForgotPasswordComponent {
       },
       error: (err) => {
         this.loading.set(false);
-        this.toast.error(err.error?.message || 'Could not send the reset link. Try again.');
+        this.toast.error(err.error?.message || this.t().forgot.failed);
       },
     });
   }

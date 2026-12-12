@@ -11,6 +11,7 @@ import {
 } from '@angular/core';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { Router } from '@angular/router';
+import { I18nService } from '@core/i18n/i18n.service';
 import { BoardViewState } from '@core/state/board-view.state';
 import { GameFlowService } from '@core/state/game-flow.service';
 import { MoveState } from '@core/state/move.state';
@@ -47,6 +48,8 @@ export class GameComponent implements OnDestroy {
   private readonly toast = inject(ToastService);
   private readonly router = inject(Router);
   private readonly sanitizer = inject(DomSanitizer);
+  protected readonly i18n = inject(I18nService);
+  protected readonly t = this.i18n.t;
 
   private lastLoadedToken: string | null = null;
   readonly myRematchRequested = signal<boolean>(false);
@@ -96,7 +99,7 @@ export class GameComponent implements OnDestroy {
       const newToken = this.matchState.rematchAgreedToken();
       untracked(() => {
         if (newToken) {
-          this.toast.success('Rematch accepted! Starting new game.');
+          this.toast.success(this.t().game.rematchAccepted);
           this.router.navigate(['/game', newToken]);
         }
       });
@@ -262,7 +265,7 @@ export class GameComponent implements OnDestroy {
 
   resetFleet(): void {
     this.shipState.reloadFleet();
-    this.toast.info('Fleet placement reset.');
+    this.toast.info(this.t().game.fleetResetToast);
   }
 
   onCellDrop(event: DragEvent, cell: BoardCell): void {
@@ -351,10 +354,10 @@ export class GameComponent implements OnDestroy {
     const ok = await copyToClipboard(url);
     if (ok) {
       this.linkCopied.set(true);
-      this.toast.success('Invite link copied.');
+      this.toast.success(this.t().game.linkCopied);
       setTimeout(() => this.linkCopied.set(false), 2000);
     } else {
-      this.toast.error('Failed to copy invite link.');
+      this.toast.error(this.t().game.copyFailed);
     }
   }
 
@@ -373,12 +376,12 @@ export class GameComponent implements OnDestroy {
           // The REMATCH_AGREED message (shown as a toast) reaches both players, so only navigate here.
           this.router.navigate(['/game', res.inviteToken]);
         } else {
-          this.toast.info('Rematch requested.');
+          this.toast.info(this.t().game.rematchRequested);
         }
       },
       error: (err) => {
         this.myRematchRequested.set(false);
-        this.toast.error(err?.error?.message || 'Failed to request rematch.');
+        this.toast.error(err?.error?.message || this.t().game.rematchFailed);
       },
     });
   }

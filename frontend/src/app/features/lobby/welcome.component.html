@@ -2,19 +2,19 @@
   <div class="flex flex-col lg:flex-row items-center justify-center gap-10 lg:gap-16">
     <div class="w-full max-w-md text-center lg:text-left">
       <h1 class="text-4xl sm:text-5xl font-extrabold uppercase tracking-tight text-black">
-        Sea Battle
+        {{ t().appName }}
       </h1>
-      <p class="text-lg font-medium text-neutral-600 mt-3">Place your fleet. Sink theirs.</p>
+      <p class="text-lg font-medium text-neutral-600 mt-3">{{ t().tagline }}</p>
 
       <form (ngSubmit)="submit('bot')" class="mt-8 space-y-3">
         <div class="flex items-stretch gap-2">
-          <label for="nickname" class="sr-only">Nickname</label>
+          <label for="nickname" class="sr-only">{{ t().welcome.nickname }}</label>
           <input
             id="nickname"
             name="nickname"
             type="text"
             [(ngModel)]="nickname"
-            placeholder="Pick a nickname"
+            [placeholder]="t().welcome.nicknamePlaceholder"
             maxlength="30"
             autocomplete="off"
             spellcheck="false"
@@ -23,7 +23,7 @@
           <app-button
             variant="secondary"
             size="sm"
-            title="Reroll random nickname"
+            [title]="t().welcome.reroll"
             (clicked)="reroll()"
           >
             <app-icon name="dice" [size]="16"></app-icon>
@@ -40,7 +40,7 @@
             [loading]="loading() === 'bot'"
             [disabled]="!nickname.trim() || loading() === 'friend'"
           >
-            PLAY VS BOT
+            {{ t().welcome.playBot }}
           </app-button>
           <app-button
             variant="secondary"
@@ -51,15 +51,20 @@
             [disabled]="!nickname.trim() || loading() === 'bot'"
             (clicked)="submit('friend')"
           >
-            WITH A FRIEND
+            {{ t().welcome.playFriend }}
           </app-button>
         </div>
       </form>
 
+      <a
+        routerLink="/auth"
+        class="mt-3 flex items-center justify-center w-full min-h-[2.625rem] px-4 py-2 text-sm font-bold uppercase border-2 border-black bg-white text-black hover:bg-neutral-100 active:bg-neutral-200 transition-colors"
+      >
+        {{ t().welcome.signIn }}
+      </a>
+
       <p class="text-sm text-neutral-600 mt-3">
-        No account needed.
-        <a routerLink="/auth" class="font-bold text-black underline">Sign in</a>
-        to find random opponents.
+        {{ t().welcome.noAccount }} {{ t().welcome.findRandom }}
       </p>
     </div>
 
@@ -70,22 +75,22 @@
     <li class="flex items-start gap-3">
       <app-icon name="pixel-ship" [size]="24"></app-icon>
       <p class="text-sm text-neutral-600">
-        <span class="block font-bold uppercase text-black">Place ships</span>
-        Arrange your fleet, then take turns firing.
+        <span class="block font-bold uppercase text-black">{{ t().welcome.placeShips }}</span>
+        {{ t().welcome.placeShipsHint }}
       </p>
     </li>
     <li class="flex items-start gap-3">
       <app-icon name="radar" [size]="24"></app-icon>
       <p class="text-sm text-neutral-600">
-        <span class="block font-bold uppercase text-black">Radar drone</span>
-        Scans a 3×3 area without damaging it.
+        <span class="block font-bold uppercase text-black">{{ t().welcome.radar }}</span>
+        {{ t().welcome.radarHint }}
       </p>
     </li>
     <li class="flex items-start gap-3">
       <app-icon name="drone" [size]="24"></app-icon>
       <p class="text-sm text-neutral-600">
-        <span class="block font-bold uppercase text-black">Attack drone</span>
-        Strikes several cells in a 3×3 area.
+        <span class="block font-bold uppercase text-black">{{ t().welcome.attack }}</span>
+        {{ t().welcome.attackHint }}
       </p>
     </li>
   </ul>

@@ -2,6 +2,7 @@ import { Component, computed, DestroyRef, inject, OnInit, signal } from '@angula
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { I18nService } from '@core/i18n/i18n.service';
 import { AuthState } from '@core/state/auth.state';
 import { AuthService } from '@core/services/auth.service';
 import { UserService } from '@core/services/user.service';
@@ -28,6 +29,8 @@ export class ProfileComponent implements OnInit {
   private readonly authService = inject(AuthService);
   private readonly destroyRef = inject(DestroyRef);
   readonly authState = inject(AuthState);
+  protected readonly i18n = inject(I18nService);
+  protected readonly t = this.i18n.t;
 
   readonly loading = signal<boolean>(true);
   readonly user = signal<UserResponse | PublicUserResponse | null>(null);
@@ -71,7 +74,7 @@ export class ProfileComponent implements OnInit {
 
   readonly memberSince = computed<string>(() => {
     const raw = this.user()?.memberSince;
-    if (!raw) return 'Unknown';
+    if (!raw) return this.t().profile.unknown;
     try {
       const d = new Date(raw);
       const pad = (n: number) => n.toString().padStart(2, '0');
@@ -132,7 +135,7 @@ export class ProfileComponent implements OnInit {
         this.emailSending.set(false);
         this.user.update((u) => (u ? ({ ...u, email: target } as UserResponse) : u));
         this.emailInput = '';
-        this.toast.success(`Verification email sent to ${target}. Check your inbox.`);
+        this.toast.success(this.i18n.format(this.t().profile.verificationSent, { email: target }));
         this.startEmailCooldown(30);
       },
       error: (err) => {
@@ -141,7 +144,7 @@ export class ProfileComponent implements OnInit {
         if (wait) {
           this.startEmailCooldown(wait);
         }
-        this.toast.error(err.error?.message || 'Could not send the verification email.');
+        this.toast.error(err.error?.message || this.t().profile.verificationFailed);
       },
     });
   }
@@ -175,7 +178,7 @@ export class ProfileComponent implements OnInit {
       },
       error: () => {
         this.loading.set(false);
-        this.toast.error('Failed to load profile');
+        this.toast.error(this.t().profile.loadFailed);
       },
     });
   }
@@ -191,7 +194,7 @@ export class ProfileComponent implements OnInit {
       },
       error: () => {
         this.loading.set(false);
-        this.toast.error('User not found');
+        this.toast.error(this.t().profile.notFound);
       },
     });
   }
@@ -238,11 +241,12 @@ export class ProfileComponent implements OnInit {
   }
 
   formatDuration(seconds: number): string {
-    if (!seconds || seconds <= 0) return '0s';
+    const labels = this.t().common;
+    if (!seconds || seconds <= 0) return this.i18n.format(labels.seconds, { s: 0 });
     const m = Math.floor(seconds / 60);
     const s = seconds % 60;
-    if (m === 0) return `${s}s`;
-    return `${m}m ${s}s`;
+    if (m === 0) return this.i18n.format(labels.seconds, { s });
+    return this.i18n.format(labels.minutes, { m, s });
   }
 
   formatDate(dateStr: string): string {

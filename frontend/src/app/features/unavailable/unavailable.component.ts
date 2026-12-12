@@ -4,6 +4,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { switchMap, timer } from 'rxjs';
 import { AuthState } from '@core/state/auth.state';
 import { safeReturnUrl } from '@core/utils/return-url.util';
+import { I18nService } from '@core/i18n/i18n.service';
 import { IconComponent } from '@shared/components/icon/icon.component';
 
 const RETRY_INTERVAL_MS = 3000;
@@ -23,10 +24,10 @@ const RETRY_INTERVAL_MS = 3000;
           <app-icon name="pixel-ship" [size]="40" class="text-white"></app-icon>
         </div>
         <h1 class="text-xl font-extrabold uppercase tracking-tight text-black">
-          Server unreachable
+          {{ t().unavailable.title }}
         </h1>
         <p class="text-xs font-semibold text-neutral-600 mt-2 uppercase tracking-wider">
-          Your session is safe. Reconnecting automatically…
+          {{ t().unavailable.hint }}
         </p>
       </div>
     </div>
@@ -34,6 +35,7 @@ const RETRY_INTERVAL_MS = 3000;
 })
 export class UnavailableComponent implements OnInit {
   private readonly authState = inject(AuthState);
+  protected readonly t = inject(I18nService).t;
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly destroyRef = inject(DestroyRef);

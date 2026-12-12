@@ -9,6 +9,7 @@ import {
   signal,
 } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+import { I18nService } from '@core/i18n/i18n.service';
 import { BoardCell } from '@core/models/game.model';
 import {
   MatchDetailsResponse,
@@ -37,6 +38,8 @@ import {
 })
 export class ReplayComponent implements OnInit, OnDestroy {
   private readonly matchService = inject(MatchService);
+  protected readonly i18n = inject(I18nService);
+  protected readonly t = this.i18n.t;
   private readonly route = inject(ActivatedRoute);
 
   readonly loading = signal<boolean>(true);
@@ -104,9 +107,9 @@ export class ReplayComponent implements OnInit, OnDestroy {
     const { p1ShooterId } = this.resolvedShooterIds();
     const shooterName =
       step?.primaryMove.shooterId === p1ShooterId
-        ? (this.player1()?.username ?? 'Player 1')
-        : (this.player2()?.username ?? 'Player 2');
-    return describeStep(step, shooterName);
+        ? (this.player1()?.username ?? this.t().replay.player1)
+        : (this.player2()?.username ?? this.t().replay.player2);
+    return describeStep(step, shooterName, this.i18n.translator());
   });
 
   readonly nextStep = computed<ReplayStep | null>(() => {
@@ -123,17 +126,19 @@ export class ReplayComponent implements OnInit, OnDestroy {
     const total = this.totalMoves();
     if (step >= total) {
       const winner = (this.match()?.players ?? []).find((p) => p.isWinner);
-      return winner ? `Victory for ${winner.username}` : 'Match Finished';
+      return winner
+        ? this.i18n.format(this.t().replay.victoryFor, { name: winner.username })
+        : this.t().replay.matchFinished;
     }
     const next = this.nextMove();
     if (!next) return '';
     const { p1ShooterId } = this.resolvedShooterIds();
     const shooterName =
       next.shooterId === p1ShooterId
-        ? (this.player1()?.username ?? 'Player 1')
-        : (this.player2()?.username ?? 'Player 2');
+        ? (this.player1()?.username ?? this.t().replay.player1)
+        : (this.player2()?.username ?? this.t().replay.player2);
 
-    return `${shooterName}'s Turn`;
+    return this.i18n.format(this.t().replay.turnOf, { name: shooterName });
   });
 
   readonly p1AliveCount = computed<number>(() => {
@@ -186,7 +191,7 @@ export class ReplayComponent implements OnInit, OnDestroy {
     }
 
     if (!inviteToken) {
-      this.error.set('No replay token provided.');
+      this.error.set(this.t().replay.noToken);
       this.loading.set(false);
       return;
     }
@@ -198,7 +203,7 @@ export class ReplayComponent implements OnInit, OnDestroy {
       },
       error: (err) => {
         this.error.set(
-          err.status === 404 ? 'Match not found or expired.' : 'Failed to load match replay.',
+          err.status === 404 ? this.t().replay.notFound : this.t().replay.loadFailed,
         );
         this.loading.set(false);
       },
@@ -345,7 +350,7 @@ export class ReplayComponent implements OnInit, OnDestroy {
       const diffSec = Math.max(0, Math.floor((end - start) / 1000));
       const m = Math.floor(diffSec / 60);
       const s = diffSec % 60;
-      return `${m}m ${s}s`;
+      return this.i18n.format(this.t().common.minutes, { m, s });
     } catch {
       return '-';
     }

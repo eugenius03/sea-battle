@@ -1,4 +1,5 @@
-import { Component, HostListener, input, output } from '@angular/core';
+import { Component, HostListener, inject, input, output } from '@angular/core';
+import { I18nService } from '@core/i18n/i18n.service';
 import { IconComponent } from '../icon/icon.component';
 
 @Component({
@@ -9,6 +10,7 @@ import { IconComponent } from '../icon/icon.component';
   styleUrl: './modal.component.scss',
 })
 export class ModalComponent {
+  protected readonly t = inject(I18nService).t;
   readonly isOpen = input.required<boolean>();
   readonly showClose = input<boolean>(true);
   readonly title = input<string>();

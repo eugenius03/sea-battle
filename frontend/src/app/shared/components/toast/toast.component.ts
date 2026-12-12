@@ -1,5 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { ToastService, ToastType } from './toast.service';
+import { I18nService } from '@core/i18n/i18n.service';
 import { IconComponent, IconName } from '../icon/icon.component';
 
 @Component({
@@ -11,6 +12,7 @@ import { IconComponent, IconName } from '../icon/icon.component';
 })
 export class ToastContainerComponent {
   readonly toastService = inject(ToastService);
+  protected readonly t = inject(I18nService).t;
 
   getIconName(type: ToastType): IconName {
     switch (type) {

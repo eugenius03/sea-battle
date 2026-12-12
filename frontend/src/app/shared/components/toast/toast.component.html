@@ -18,7 +18,7 @@
       <button
         type="button"
         (click)="toastService.dismiss(toast.id)"
-        aria-label="Dismiss notification"
+        [attr.aria-label]="t().common.dismiss"
         class="flex-shrink-0 w-6 h-6 border-2 border-black bg-neutral-100 hover:bg-neutral-200 text-black flex items-center justify-center cursor-pointer shadow-[2px_2px_0px_#000] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-none"
       >
         <app-icon name="close" [size]="12"></app-icon>

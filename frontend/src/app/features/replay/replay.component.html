@@ -3,7 +3,7 @@
     <div class="border-2 border-black bg-white p-8 sm:p-12 text-center shadow-[4px_4px_0px_#000]">
       <app-icon name="spinner" [size]="32" class="animate-pixel-spin text-black mb-3"></app-icon>
       <p class="font-extrabold uppercase tracking-wider text-sm text-neutral-600">
-        Loading Tactical Replay...
+        {{ t().replay.loading }}
       </p>
     </div>
   } @else if (error()) {
@@ -14,7 +14,7 @@
         routerLink="/lobby"
         class="inline-flex items-center gap-2 px-3 py-1.5 text-xs font-black uppercase tracking-wider bg-black text-white border-2 border-black shadow-[2px_2px_0px_#000]"
       >
-        Return to Lobby
+        {{ t().replay.returnToLobby }}
       </a>
     </div>
   } @else if (match(); as m) {
@@ -29,7 +29,7 @@
               class="replay-back-btn inline-flex items-center gap-1.5 px-3 py-1 text-xs sm:text-sm font-bold uppercase tracking-wider bg-white text-black border-2 border-black shadow-[2px_2px_0px_#000] hover:translate-x-[1px] hover:translate-y-[1px] transition-transform shrink-0"
             >
               <app-icon name="arrow-left" [size]="16"></app-icon>
-              <span>Back</span>
+              <span>{{ t().replay.back }}</span>
             </a>
           } @else {
             <a
@@ -37,7 +37,7 @@
               class="replay-back-btn inline-flex items-center gap-1.5 px-3 py-1 text-xs sm:text-sm font-bold uppercase tracking-wider bg-white text-black border-2 border-black shadow-[2px_2px_0px_#000] hover:translate-x-[1px] hover:translate-y-[1px] transition-transform shrink-0"
             >
               <app-icon name="arrow-left" [size]="16"></app-icon>
-              <span>Back</span>
+              <span>{{ t().replay.back }}</span>
             </a>
           }
 
@@ -45,20 +45,20 @@
             class="replay-badge inline-flex items-center gap-1.5 px-2.5 py-1 bg-black text-white text-xs sm:text-sm font-black uppercase tracking-wider border-2 border-black shadow-[2px_2px_0px_#000] shrink-0"
           >
             <app-icon name="history" [size]="14"></app-icon>
-            <span>REPLAY</span>
+            <span>{{ t().replay.badge }}</span>
           </div>
 
           @if (player1()?.isWinner) {
             <span
               class="replay-winner-badge px-2.5 py-1 bg-emerald-500 text-white font-black text-xs sm:text-sm uppercase tracking-wider border-2 border-black shadow-[2px_2px_0px_#000] shrink-0"
             >
-              WINNER: {{ player1()?.username }}
+              {{ i18n.format(t().replay.winner, { name: player1()?.username ?? '' }) }}
             </span>
           } @else if (player2()?.isWinner) {
             <span
               class="replay-winner-badge px-2.5 py-1 bg-emerald-500 text-white font-black text-xs sm:text-sm uppercase tracking-wider border-2 border-black shadow-[2px_2px_0px_#000] shrink-0"
             >
-              WINNER: {{ player2()?.username }}
+              {{ i18n.format(t().replay.winner, { name: player2()?.username ?? '' }) }}
             </span>
           }
 
@@ -74,7 +74,7 @@
         <div class="flex items-center gap-2 shrink-0">
           <span
             class="replay-move-label text-[11px] sm:text-xs tabular-nums font-bold uppercase tracking-wider text-neutral-600 hidden md:inline"
-            >Move:</span
+            >{{ t().replay.move }}</span
           >
           <div
             class="replay-move-pill px-3 py-1 bg-neutral-100 border-2 border-black tabular-nums font-bold text-xs sm:text-sm text-black shadow-[2px_2px_0px_#000]"
@@ -94,13 +94,10 @@
             boardId="replay-p1"
             [title]="p1.username"
             [subtitle]="
-              p1AliveCount() +
-              ' / ' +
-              p1.ships.length +
-              ' SHIPS ALIVE' +
-              (p1.isWinner ? ' • VICTOR' : '')
+              i18n.format(t().replay.shipsAlive, { alive: p1AliveCount(), total: p1.ships.length }) +
+              (p1.isWinner ? ' • ' + t().replay.victor : '')
             "
-            [badge]="isP1Turn() ? 'ATTACKING' : 'DEFENDING'"
+            [badge]="isP1Turn() ? t().replay.attacking : t().replay.defending"
             [badgeType]="isP1Turn() ? 'accent' : 'neutral'"
             [isTurn]="isP1Turn()"
             [isLocked]="true"
@@ -117,13 +114,10 @@
             boardId="replay-p2"
             [title]="p2.username"
             [subtitle]="
-              p2AliveCount() +
-              ' / ' +
-              p2.ships.length +
-              ' SHIPS ALIVE' +
-              (p2.isWinner ? ' • VICTOR' : '')
+              i18n.format(t().replay.shipsAlive, { alive: p2AliveCount(), total: p2.ships.length }) +
+              (p2.isWinner ? ' • ' + t().replay.victor : '')
             "
-            [badge]="isP2Turn() ? 'ATTACKING' : 'DEFENDING'"
+            [badge]="isP2Turn() ? t().replay.attacking : t().replay.defending"
             [badgeType]="isP2Turn() ? 'accent' : 'neutral'"
             [isTurn]="isP2Turn()"
             [isLocked]="true"
@@ -142,11 +136,13 @@
         <div
           class="replay-step-info flex items-center justify-between text-xs sm:text-sm tabular-nums font-bold uppercase tracking-wider text-neutral-600 mb-1"
         >
-          <span>Step {{ currentStep() }} / {{ totalMoves() }}</span>
+          <span>{{
+            i18n.format(t().replay.step, { current: currentStep(), total: totalMoves() })
+          }}</span>
           <span>{{ nextTurnLabel() }}</span>
         </div>
 
-        <label for="replay-scrubber" class="sr-only">Replay position</label>
+        <label for="replay-scrubber" class="sr-only">{{ t().replay.scrubber }}</label>
         <input
           id="replay-scrubber"
           type="range"
@@ -165,7 +161,7 @@
             (click)="jumpToStart()"
             [disabled]="currentStep() === 0"
             class="replay-transport-btn px-2.5 sm:px-3.5 py-1 sm:py-2 bg-white border-2 border-black text-black font-black text-xs sm:text-sm uppercase shadow-[2px_2px_0px_#000] disabled:opacity-40 disabled:cursor-not-allowed hover:not-disabled:bg-neutral-100 active:not-disabled:translate-x-[1px] active:not-disabled:translate-y-[1px] cursor-pointer"
-            title="Start (Home)"
+            [title]="t().replay.startHint"
           >
             |&lt;
           </button>
@@ -175,23 +171,23 @@
             (click)="stepBackward()"
             [disabled]="currentStep() === 0"
             class="replay-transport-btn px-3 sm:px-4 py-1 sm:py-2 bg-white border-2 border-black text-black font-black text-xs sm:text-sm uppercase shadow-[2px_2px_0px_#000] disabled:opacity-40 disabled:cursor-not-allowed hover:not-disabled:bg-neutral-100 active:not-disabled:translate-x-[1px] active:not-disabled:translate-y-[1px] cursor-pointer"
-            title="Step Back (Left Arrow)"
+            [title]="t().replay.prevHint"
           >
-            &lt; Prev
+            &lt; {{ t().replay.prev }}
           </button>
 
           <button
             type="button"
             (click)="togglePlay()"
             class="replay-play-btn px-4 sm:px-5 py-1 sm:py-2 bg-black text-white border-2 border-black font-black text-xs sm:text-sm uppercase tracking-wider shadow-[2px_2px_0px_#000] hover:bg-neutral-800 active:translate-x-[1px] active:translate-y-[1px] flex items-center gap-1.5 cursor-pointer"
-            title="Play / Pause (Space)"
+            [title]="t().replay.playPauseHint"
           >
             @if (isPlaying()) {
               <app-icon name="pause" [size]="16"></app-icon>
-              <span>Pause</span>
+              <span>{{ t().replay.pause }}</span>
             } @else {
               <app-icon name="play" [size]="16"></app-icon>
-              <span>Play</span>
+              <span>{{ t().replay.play }}</span>
             }
           </button>
 
@@ -200,9 +196,9 @@
             (click)="stepForward()"
             [disabled]="currentStep() >= totalMoves()"
             class="replay-transport-btn px-3 sm:px-4 py-1 sm:py-2 bg-white border-2 border-black text-black font-black text-xs sm:text-sm uppercase shadow-[2px_2px_0px_#000] disabled:opacity-40 disabled:cursor-not-allowed hover:not-disabled:bg-neutral-100 active:not-disabled:translate-x-[1px] active:not-disabled:translate-y-[1px] cursor-pointer"
-            title="Step Forward (Right Arrow)"
+            [title]="t().replay.nextHint"
           >
-            Next &gt;
+            {{ t().replay.next }} &gt;
           </button>
 
           <button
@@ -210,7 +206,7 @@
             (click)="jumpToEnd()"
             [disabled]="currentStep() >= totalMoves()"
             class="replay-transport-btn px-2.5 sm:px-3.5 py-1 sm:py-2 bg-white border-2 border-black text-black font-black text-xs sm:text-sm uppercase shadow-[2px_2px_0px_#000] disabled:opacity-40 disabled:cursor-not-allowed hover:not-disabled:bg-neutral-100 active:not-disabled:translate-x-[1px] active:not-disabled:translate-y-[1px] cursor-pointer"
-            title="End (End)"
+            [title]="t().replay.endHint"
           >
             &gt;|
           </button>
@@ -219,7 +215,7 @@
         <div
           class="replay-speed-container flex items-center gap-1 sm:gap-1.5 text-xs sm:text-sm tabular-nums font-black justify-center w-full sm:w-auto"
         >
-          <span class="replay-speed-label text-neutral-600 mr-0.5 uppercase text-[11px] sm:text-xs">Speed:</span>
+          <span class="replay-speed-label text-neutral-600 mr-0.5 uppercase text-[11px] sm:text-xs">{{ t().replay.speed }}</span>
           @for (spd of [0.5, 1, 2, 4]; track spd) {
             <button
               type="button"
@@ -244,14 +240,14 @@
             ><kbd class="px-1.5 py-0.5 bg-neutral-100 border border-black font-bold text-black"
               >Space</kbd
             >
-            Play / Pause</span
+            {{ t().replay.legendPlay }}</span
           >
           <span
             ><kbd class="px-1.5 py-0.5 bg-neutral-100 border border-black font-bold text-black"
               >←</kbd
             >
             <kbd class="px-1.5 py-0.5 bg-neutral-100 border border-black font-bold text-black">→</kbd>
-            Step</span
+            {{ t().replay.legendStep }}</span
           >
           <span
             ><kbd class="px-1.5 py-0.5 bg-neutral-100 border border-black font-bold text-black"
@@ -261,7 +257,7 @@
             <kbd class="px-1.5 py-0.5 bg-neutral-100 border border-black font-bold text-black"
               >End</kbd
             >
-            Jump</span
+            {{ t().replay.legendJump }}</span
           >
         </div>
       </div>

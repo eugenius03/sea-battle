@@ -15,7 +15,7 @@
         <button
           type="button"
           (click)="closed.emit()"
-          aria-label="Close modal"
+          [attr.aria-label]="t().common.closeModal"
           class="absolute top-3 right-3 w-8 h-8 bg-neutral-100 hover:bg-neutral-200 border-2 border-black flex items-center justify-center font-black text-sm cursor-pointer shadow-[2px_2px_0px_#000] active:translate-x-[1px] active:translate-y-[1px] active:shadow-[1px_1px_0px_#000] transition-colors"
         >
           <app-icon name="close" [size]="14"></app-icon>

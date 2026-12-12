@@ -10,6 +10,7 @@ import { ButtonComponent } from '@shared/components/button/button.component';
 import { IconComponent } from '@shared/components/icon/icon.component';
 import { extractInviteCode } from '@shared/utils/invite.util';
 import { GuestMode, GuestPlay, WelcomeComponent } from './welcome.component';
+import { I18nService } from '@core/i18n/i18n.service';
 
 @Component({
   selector: 'app-lobby',
@@ -19,6 +20,7 @@ import { GuestMode, GuestPlay, WelcomeComponent } from './welcome.component';
 })
 export class LobbyComponent implements OnDestroy {
   readonly authState = inject(AuthState);
+  readonly t = inject(I18nService).t;
   private readonly matchService = inject(MatchService);
   private readonly wsService = inject(WebSocketService);
   private readonly toast = inject(ToastService);
@@ -59,12 +61,12 @@ export class LobbyComponent implements OnDestroy {
           else this.createPrivateMatch();
         } else {
           this.startingAsGuest.set(null);
-          this.toast.error('Failed to establish guest session.');
+          this.toast.error(this.t().lobby.guestSessionFailed);
         }
       },
       error: (err) => {
         this.startingAsGuest.set(null);
-        this.toast.error(err?.error?.message || 'Failed to enter as guest.');
+        this.toast.error(err?.error?.message || this.t().lobby.guestFailed);
       },
     });
   }
@@ -84,7 +86,7 @@ export class LobbyComponent implements OnDestroy {
         }
         if (status.inviteToken) {
           this.isSearching.set(false);
-          this.toast.success('Opponent found! Joining game.');
+          this.toast.success(this.t().lobby.opponentFound);
           this.router.navigate(['/game', status.inviteToken]);
         }
       },
@@ -101,14 +103,14 @@ export class LobbyComponent implements OnDestroy {
 
         this.matchService.findGame().subscribe({
           error: () => {
-            this.toast.error('Failed to join matchmaking queue.');
+            this.toast.error(this.t().lobby.queueFailed);
             this.cancelMatchmaking();
           },
         });
       })
       .catch((err) => {
         console.error('Failed to connect to matchmaking socket:', err);
-        this.toast.error('Failed to connect to matchmaking service.');
+        this.toast.error(this.t().lobby.connectFailed);
         this.cancelMatchmaking();
       });
   }
@@ -131,7 +133,7 @@ export class LobbyComponent implements OnDestroy {
       error: () => {
         this.startingAsGuest.set(null);
         this.creatingMatch.set(false);
-        this.toast.error('Failed to create private match.');
+        this.toast.error(this.t().lobby.createFailed);
       },
     });
   }
@@ -146,7 +148,7 @@ export class LobbyComponent implements OnDestroy {
       error: () => {
         this.startingAsGuest.set(null);
         this.creatingBotMatch.set(false);
-        this.toast.error('Failed to start a game against the bot.');
+        this.toast.error(this.t().lobby.botFailed);
       },
     });
   }
@@ -161,7 +163,7 @@ export class LobbyComponent implements OnDestroy {
 
     const token = extractInviteCode(raw);
     if (!token) {
-      this.toast.error('Invalid room code or invite link.');
+      this.toast.error(this.t().lobby.invalidCode);
       return;
     }
 
@@ -170,12 +172,12 @@ export class LobbyComponent implements OnDestroy {
     this.matchService.joinMatch(token).subscribe({
       next: (res) => {
         this.joiningMatch.set(false);
-        this.toast.success('Joined game!');
+        this.toast.success(this.t().lobby.joined);
         this.router.navigate(['/game', res.inviteToken]);
       },
       error: (err) => {
         this.joiningMatch.set(false);
-        this.toast.error(err.error?.message || 'Invalid or expired invite token.');
+        this.toast.error(err.error?.message || this.t().lobby.joinFailed);
       },
     });
   }

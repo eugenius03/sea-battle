@@ -13,7 +13,7 @@
 
       <div class="flex items-center justify-center gap-2">
         <h1 class="text-3xl sm:text-4xl font-extrabold uppercase tracking-tight text-black">
-          Sea Battle
+          {{ t().appName }}
         </h1>
       </div>
     </header>
@@ -27,14 +27,14 @@
             <div class="p-2 bg-black text-white">
               <app-icon name="swords" [size]="20"></app-icon>
             </div>
-            <h2 class="text-xl font-bold uppercase tracking-tight text-black">Quick Match</h2>
+            <h2 class="text-xl font-bold uppercase tracking-tight text-black">{{ t().lobby.quickMatch }}</h2>
           </div>
           <div class="grid mb-6">
             <p
               class="[grid-area:1/1] self-start text-sm text-neutral-600 leading-relaxed"
               [class.invisible]="isSearching()"
             >
-              Get matched with a random online player.
+              {{ t().lobby.quickMatchHint }}
             </p>
             <div
               class="[grid-area:1/1] bg-amber-100 border-2 border-black p-3 flex items-center justify-between"
@@ -42,10 +42,10 @@
             >
               <div class="flex items-center gap-2.5">
                 <div class="w-2.5 h-2.5 bg-black animate-pulse"></div>
-                <span class="text-xs font-bold uppercase tracking-wider text-black">Searching...</span>
+                <span class="text-xs font-bold uppercase tracking-wider text-black">{{ t().lobby.searching }}</span>
               </div>
               <span class="text-xs tabular-nums font-bold text-black">
-                Position: {{ queuePosition() ?? '1' }}
+                {{ t().lobby.position }}: {{ queuePosition() ?? '1' }}
               </span>
             </div>
           </div>
@@ -62,9 +62,9 @@
           <span class="flex items-center gap-2 justify-center">
             @if (!isSearching()) {
               <app-icon name="swords" [size]="18"></app-icon>
-              FIND OPPONENT
+              {{ t().lobby.findOpponent }}
             } @else {
-              CANCEL SEARCH
+              {{ t().lobby.cancelSearch }}
             }
           </span>
         </app-button>
@@ -78,10 +78,10 @@
             <div class="p-2 bg-black text-white">
               <app-icon name="users" [size]="20"></app-icon>
             </div>
-            <h2 class="text-xl font-bold uppercase tracking-tight text-black">Play with Friend</h2>
+            <h2 class="text-xl font-bold uppercase tracking-tight text-black">{{ t().lobby.friend }}</h2>
           </div>
           <p class="text-sm text-neutral-600 mb-6 leading-relaxed">
-            Create a private room and share the link.
+            {{ t().lobby.friendHint }}
           </p>
         </div>
 
@@ -96,7 +96,7 @@
         >
           <span class="flex items-center gap-2 justify-center">
             <app-icon name="plus" [size]="18"></app-icon>
-            CREATE ROOM
+            {{ t().lobby.createRoom }}
           </span>
         </app-button>
 
@@ -106,8 +106,8 @@
             type="text"
             [(ngModel)]="inviteInput"
             (ngModelChange)="onInviteInputChange($event)"
-            placeholder="Paste invite link or code"
-            aria-label="Room code or invite link"
+            [placeholder]="t().lobby.invitePlaceholder"
+            [attr.aria-label]="t().lobby.inviteLabel"
             class="flex-1 min-w-0 bg-neutral-50 border-2 border-black px-3 py-2 text-sm text-black placeholder:text-neutral-500 focus:bg-white"
             (keyup.enter)="joinPrivateMatch()"
           />
@@ -119,7 +119,7 @@
             [loading]="joiningMatch()"
             (clicked)="joinPrivateMatch()"
           >
-            JOIN
+            {{ t().lobby.join }}
           </app-button>
         </div>
       </section>
@@ -132,10 +132,10 @@
             <div class="p-2 bg-black text-white">
               <app-icon name="crosshair" [size]="20"></app-icon>
             </div>
-            <h2 class="text-xl font-bold uppercase tracking-tight text-black">Play vs Bot</h2>
+            <h2 class="text-xl font-bold uppercase tracking-tight text-black">{{ t().lobby.bot }}</h2>
           </div>
           <p class="text-sm text-neutral-600 leading-relaxed">
-            Starts instantly. The bot uses drones.
+            {{ t().lobby.botHint }}
           </p>
         </div>
 
@@ -150,7 +150,7 @@
         >
           <span class="flex items-center gap-2 justify-center">
             <app-icon name="play" [size]="18"></app-icon>
-            PLAY VS BOT
+            {{ t().lobby.bot }}
           </span>
         </app-button>
       </section>

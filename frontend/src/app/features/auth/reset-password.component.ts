@@ -4,6 +4,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '@core/services/auth.service';
 import { ToastService } from '@shared/components/toast/toast.service';
 import { ButtonComponent } from '@shared/components/button/button.component';
+import { I18nService } from '@core/i18n/i18n.service';
 import { IconComponent } from '@shared/components/icon/icon.component';
 
 const MIN_PASSWORD_LENGTH = 6;
@@ -17,21 +18,21 @@ const MIN_PASSWORD_LENGTH = 6;
       <div
         class="border-2 border-black shadow-[6px_6px_0px_#000] w-full max-w-sm p-6 sm:p-8 bg-white"
       >
-        <h1 class="text-xl font-extrabold uppercase tracking-tight text-black">Reset password</h1>
+        <h1 class="text-xl font-extrabold uppercase tracking-tight text-black">{{ t().reset.title }}</h1>
 
         @if (!token) {
           <p class="border-2 border-black bg-rose-100 p-3 text-sm font-bold text-black mt-4">
-            This reset link is missing its token. Request a new one.
+            {{ t().reset.missingToken }}
           </p>
           <a
             routerLink="/forgot-password"
             class="inline-block mt-5 text-[11px] font-bold uppercase tracking-wider text-neutral-600 underline hover:text-black"
           >
-            Request a new link
+            {{ t().reset.requestNew }}
           </a>
         } @else {
           <p class="text-xs font-semibold text-neutral-600 mt-2 mb-5 uppercase tracking-wider">
-            Choose a new password. You will be signed out of all other devices.
+            {{ t().reset.hint }}
           </p>
 
           <form (ngSubmit)="onSubmit()" class="space-y-4">
@@ -40,7 +41,7 @@ const MIN_PASSWORD_LENGTH = 6;
                 for="password"
                 class="block text-xs font-bold text-black uppercase tracking-wider"
               >
-                New password
+                {{ t().reset.newPassword }}
               </label>
               <div class="relative">
                 <div
@@ -64,7 +65,7 @@ const MIN_PASSWORD_LENGTH = 6;
                 for="confirm"
                 class="block text-xs font-bold text-black uppercase tracking-wider"
               >
-                Repeat password
+                {{ t().reset.repeatPassword }}
               </label>
               <div class="relative">
                 <div
@@ -85,11 +86,11 @@ const MIN_PASSWORD_LENGTH = 6;
 
             @if (password && password.length < minLength) {
               <p class="text-[11px] font-bold text-red-600 tracking-wide">
-                Password must be at least {{ minLength }} characters.
+                {{ i18n.format(t().reset.tooShort, { min: minLength }) }}
               </p>
             } @else if (confirm && password !== confirm) {
               <p class="text-[11px] font-bold text-red-600 tracking-wide">
-                Passwords do not match.
+                {{ t().reset.mismatch }}
               </p>
             }
 
@@ -101,7 +102,7 @@ const MIN_PASSWORD_LENGTH = 6;
               [disabled]="loading() || !isValid()"
               [loading]="loading()"
             >
-              SET NEW PASSWORD
+              {{ t().reset.submit }}
             </app-button>
           </form>
         }
@@ -114,6 +115,8 @@ export class ResetPasswordComponent {
   private readonly router = inject(Router);
   private readonly authService = inject(AuthService);
   private readonly toast = inject(ToastService);
+  protected readonly i18n = inject(I18nService);
+  protected readonly t = this.i18n.t;
 
   readonly minLength = MIN_PASSWORD_LENGTH;
   readonly token = this.route.snapshot.queryParamMap.get('token');
@@ -135,13 +138,13 @@ export class ResetPasswordComponent {
     this.authService.confirmPasswordReset(this.token, this.password).subscribe({
       next: () => {
         this.loading.set(false);
-        this.toast.success('Password updated. Sign in with your new password.');
+        this.toast.success(this.t().reset.success);
         this.router.navigate(['/auth']);
       },
       error: (err) => {
         this.loading.set(false);
         this.toast.error(
-          err.error?.message || 'Could not reset the password. The link may have expired.',
+          err.error?.message || this.t().reset.failed,
         );
       },
     });

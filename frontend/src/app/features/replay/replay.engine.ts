@@ -1,3 +1,4 @@
+import { createTranslator, Translator } from '@core/i18n/translator';
 import { BoardCell, ShipResponse } from '@core/models/game.model';
 import { MatchParticipantResponse, ReplayMoveResponse } from '@core/models/match.model';
 import {
@@ -199,18 +200,21 @@ export function resolveShooterIds(
   return { p1ShooterId: idA, p2ShooterId: idB };
 }
 
-export function describeStep(step: ReplayStep | null, shooterName: string): string {
-  if (!step) return 'Match Start - Fleets positioned';
+export function describeStep(
+  step: ReplayStep | null,
+  shooterName: string,
+  translator: Translator = createTranslator('en'),
+): string {
+  const d = translator.t.replay.describe;
+  if (!step) return d.start;
   const move = step.primaryMove;
   const coord = `${COLUMNS[move.targetX] ?? move.targetX}${move.targetY + 1}`;
 
   if (move.moveType === 'SURVEILLANCE_DRONE') {
     const detectedCount = step.allMoves.filter((m) => m.moveResult === 'SURVEILLANCE').length;
     const resultText =
-      detectedCount > 0
-        ? `DETECTED (${detectedCount} ship ${detectedCount === 1 ? 'cell' : 'cells'})`
-        : 'NO DETECTIONS';
-    return `${shooterName} scanned 3×3 at ${coord} → [${resultText}]`;
+      detectedCount > 0 ? translator.plural(d.detected, detectedCount) : d.noDetections;
+    return translator.format(d.scan, { name: shooterName, coord, result: resultText });
   }
 
   if (move.moveType === 'ATTACK_DRONE') {
@@ -219,25 +223,26 @@ export function describeStep(step: ReplayStep | null, shooterName: string): stri
     const hasFinished = strikes.some((m) => m.moveResult === 'FINISHED');
     const hasSunk = strikes.some((m) => m.moveResult === 'SUNK');
 
-    let resultText = `${hits}/${strikes.length} HITS`;
+    const counts = { hits, total: strikes.length };
+    let resultText = translator.format(d.hits, counts);
     if (hasFinished) {
-      resultText = 'FLEET DESTROYED (VICTORY)';
+      resultText = d.fleetDestroyed;
     } else if (hasSunk) {
-      resultText = `${hits}/${strikes.length} HITS - SUNK!`;
+      resultText = translator.format(d.hitsSunk, counts);
     } else if (hits === 0) {
-      resultText = `ALL MISS (${strikes.length} shots)`;
+      resultText = translator.format(d.allMiss, counts);
     }
 
-    return `${shooterName} airstrike near ${coord} → [${resultText}]`;
+    return translator.format(d.airstrike, { name: shooterName, coord, result: resultText });
   }
 
   let result = move.moveResult;
-  if (move.moveResult === 'FINISHED') result = 'FLEET DESTROYED (VICTORY)';
-  else if (move.moveResult === 'SUNK') result = 'SUNK!';
-  else if (move.moveResult === 'HIT') result = 'HIT!';
-  else if (move.moveResult === 'MISS') result = 'MISS';
+  if (move.moveResult === 'FINISHED') result = d.fleetDestroyed;
+  else if (move.moveResult === 'SUNK') result = d.sunk;
+  else if (move.moveResult === 'HIT') result = d.hit;
+  else if (move.moveResult === 'MISS') result = d.miss;
 
-  return `${shooterName} fired at ${coord} → [${result}]`;
+  return translator.format(d.fired, { name: shooterName, coord, result });
 }
 
 export function buildReplayBoardCells(

@@ -1,4 +1,5 @@
 import { MatchParticipantResponse, ReplayMoveResponse } from '@core/models/match.model';
+import { createTranslator } from '@core/i18n/translator';
 import { describeStep, groupReplaySteps, resolveShooterIds } from './replay.engine';
 
 const mv = (over: Partial<ReplayMoveResponse>): ReplayMoveResponse => ({
@@ -44,7 +45,8 @@ describe('replay.engine', () => {
   });
 
   it('describeStep handles start and a standard hit', () => {
-    expect(describeStep(null, 'x')).toContain('Match Start');
+    expect(describeStep(null, 'x')).toContain('Match start');
+    expect(describeStep(null, 'x', createTranslator('uk'))).toContain('Початок матчу');
     const [step] = groupReplaySteps([mv({ targetX: 2, targetY: 4, moveResult: 'HIT' })]);
     expect(describeStep(step, 'Ann')).toBe('Ann fired at C5 → [HIT!]');
   });

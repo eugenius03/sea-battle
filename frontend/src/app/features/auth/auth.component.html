@@ -10,17 +10,17 @@
       </div>
 
       <div class="flex items-center justify-center gap-1.5">
-        <h1 class="text-2xl font-extrabold uppercase tracking-tight text-black">Sea Battle</h1>
+        <h1 class="text-2xl font-extrabold uppercase tracking-tight text-black">{{ t().appName }}</h1>
       </div>
 
       <p class="text-sm font-medium text-neutral-600 mt-2">
-        Place your fleet. Sink theirs.
+        {{ t().tagline }}
       </p>
     </div>
 
     <div class="mb-5">
       <app-segmented-control
-        [options]="modeOptions"
+        [options]="modeOptions()"
         [selected]="mode()"
         (selectionChange)="onModeChange($event)"
       ></app-segmented-control>
@@ -29,7 +29,7 @@
     <form (ngSubmit)="onSubmit()" class="space-y-4">
       <div class="space-y-1.5">
         <label for="username" class="block text-xs font-bold text-black uppercase tracking-wider">
-          Username
+          {{ t().auth.username }}
         </label>
         <div class="flex items-stretch gap-2">
           <div class="relative flex-1">
@@ -43,7 +43,7 @@
               name="username"
               type="text"
               [(ngModel)]="username"
-              placeholder="captain42"
+              [placeholder]="t().auth.usernamePlaceholder"
               required
               class="w-full pl-9 pr-3 py-2 bg-neutral-50 border-2 border-black text-black text-sm placeholder:text-neutral-500 focus:outline-none focus:bg-white transition-colors"
               autocomplete="username"
@@ -56,7 +56,7 @@
               variant="secondary"
               size="md"
               (clicked)="suggestRegisterUsername()"
-              title="Suggest random username"
+              [title]="t().auth.suggestUsername"
             >
               <app-icon name="dice" [size]="16"></app-icon>
             </app-button>
@@ -68,9 +68,9 @@
         <div class="space-y-1.5">
           <div class="flex items-center justify-between">
             <label for="email" class="block text-xs font-bold text-black uppercase tracking-wider">
-              Email
+              {{ t().auth.email }}
             </label>
-            <span class="text-[10px] font-bold text-neutral-600 uppercase">Optional</span>
+            <span class="text-[10px] font-bold text-neutral-600 uppercase">{{ t().auth.optional }}</span>
           </div>
           <div class="relative">
             <div
@@ -94,7 +94,7 @@
           </div>
           @if (isEmailInvalid) {
             <p class="text-[11px] font-bold text-red-600 tracking-wide">
-              Please enter a valid email address.
+              {{ t().auth.invalidEmail }}
             </p>
           }
         </div>
@@ -102,7 +102,7 @@
 
       <div class="space-y-1.5">
         <label for="password" class="block text-xs font-bold text-black uppercase tracking-wider">
-          Password
+          {{ t().auth.password }}
         </label>
         <div class="relative">
           <div
@@ -126,7 +126,7 @@
             routerLink="/forgot-password"
             class="inline-block text-[11px] font-bold uppercase tracking-wider text-neutral-600 underline hover:text-black"
           >
-            Forgot password?
+            {{ t().auth.forgot }}
           </a>
         }
       </div>
@@ -145,7 +145,7 @@
         "
         [loading]="loading()"
       >
-        {{ mode() === 'login' ? 'SIGN IN' : 'REGISTER' }}
+        {{ mode() === 'login' ? t().auth.signIn : t().auth.register }}
       </app-button>
     </form>
 
@@ -156,7 +156,7 @@
       <span
         class="relative px-3 bg-white text-[11px] font-black uppercase text-neutral-600 tracking-wider"
       >
-        OR QUICK PLAY
+        {{ t().auth.quickPlay }}
       </span>
     </div>
 
@@ -166,7 +166,7 @@
           class="text-xs font-black uppercase tracking-wider text-black flex items-center gap-1.5"
         >
           <app-icon name="zap" [size]="14"></app-icon>
-          Guest Access
+          {{ t().auth.guestAccess }}
         </span>
       </div>
 
@@ -177,13 +177,13 @@
           >
             <app-icon name="user" [size]="16"></app-icon>
           </div>
-          <label for="guestNickname" class="sr-only">Guest nickname</label>
+          <label for="guestNickname" class="sr-only">{{ t().auth.guestNickname }}</label>
           <input
             id="guestNickname"
             name="guestNickname"
             type="text"
             [(ngModel)]="guestNickname"
-            placeholder="Pick a nickname"
+            [placeholder]="t().auth.nicknamePlaceholder"
             maxlength="30"
             class="w-full pl-8 pr-2.5 py-2 bg-white border-2 border-black text-black text-xs font-bold focus:outline-none select-all"
             autocomplete="off"
@@ -196,7 +196,7 @@
           variant="secondary"
           size="sm"
           (clicked)="rerollGuestNickname()"
-          title="Reroll random nickname"
+          [title]="t().auth.reroll"
         >
           <app-icon name="dice" [size]="16"></app-icon>
         </app-button>
@@ -213,7 +213,7 @@
       >
         <span class="flex items-center justify-center gap-2 font-black tracking-wider">
           <app-icon name="pixel-ship" [size]="16" class="text-white"></app-icon>
-          PLAY AS GUEST
+          {{ t().auth.playGuest }}
         </span>
       </app-button>
     </div>

@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthState } from '@core/state/auth.state';
@@ -11,6 +11,7 @@ import {
 import { IconComponent } from '@shared/components/icon/icon.component';
 import { UserRegistrationRequest } from '@core/models/auth.model';
 import { safeReturnUrl } from '@core/utils/return-url.util';
+import { I18nService } from '@core/i18n/i18n.service';
 import { generateGuestNickname } from '@shared/utils/guest-nickname.util';
 
 type AuthMode = 'login' | 'register';
@@ -26,6 +27,9 @@ export class AuthComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly toast = inject(ToastService);
+  private readonly i18n = inject(I18nService);
+
+  readonly t = this.i18n.t;
 
   readonly mode = signal<AuthMode>('login');
   readonly loading = signal<boolean>(false);
@@ -48,10 +52,10 @@ export class AuthComponent implements OnInit {
     return !/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(trimmed);
   }
 
-  readonly modeOptions: SegmentOption<AuthMode>[] = [
-    { value: 'login', label: 'Sign In' },
-    { value: 'register', label: 'Register' },
-  ];
+  readonly modeOptions = computed<SegmentOption<AuthMode>[]>(() => [
+    { value: 'login', label: this.t().auth.signIn },
+    { value: 'register', label: this.t().auth.register },
+  ]);
 
   ngOnInit(): void {
     this.guestNickname = generateGuestNickname();
@@ -72,7 +76,7 @@ export class AuthComponent implements OnInit {
   onGuestSubmit(): void {
     const nick = this.guestNickname.trim();
     if (!nick) {
-      this.toast.error('Please enter a nickname.');
+      this.toast.error(this.t().auth.enterNickname);
       return;
     }
 
@@ -81,27 +85,27 @@ export class AuthComponent implements OnInit {
       next: (user) => {
         this.guestLoading.set(false);
         if (user) {
-          this.toast.success(`Welcome aboard, ${user.username}!`);
+          this.toast.success(this.i18n.format(this.t().auth.welcomeGuest, { name: user.username }));
           this.router.navigateByUrl(this.returnUrl());
         } else {
-          this.toast.error('Failed to establish guest session.');
+          this.toast.error(this.t().auth.guestSessionFailed);
         }
       },
       error: (err) => {
         this.guestLoading.set(false);
-        this.toast.error(err?.error?.message || 'Failed to enter as guest.');
+        this.toast.error(err?.error?.message || this.t().auth.guestFailed);
       },
     });
   }
 
   onSubmit(): void {
     if (!this.username.trim() || !this.password.trim()) {
-      this.toast.error('Please provide both username and password.');
+      this.toast.error(this.t().auth.needCredentials);
       return;
     }
 
     if (this.mode() === 'register' && this.isEmailInvalid) {
-      this.toast.error('Please enter a valid email address or leave it blank.');
+      this.toast.error(this.t().auth.invalidEmailToast);
       return;
     }
 
@@ -112,12 +116,12 @@ export class AuthComponent implements OnInit {
       this.authState.login(credentials).subscribe({
         next: () => {
           this.loading.set(false);
-          this.toast.success('Welcome back, Commander!');
+          this.toast.success(this.t().auth.welcomeBack);
           this.router.navigateByUrl(this.returnUrl());
         },
         error: (err) => {
           this.loading.set(false);
-          this.toast.error(err.error?.message || 'Login failed. Check your credentials.');
+          this.toast.error(err.error?.message || this.t().auth.loginFailed);
         },
       });
     } else {
@@ -133,12 +137,12 @@ export class AuthComponent implements OnInit {
       this.authState.register(registerPayload).subscribe({
         next: () => {
           this.loading.set(false);
-          this.toast.success('Commission accepted! Logged in.');
+          this.toast.success(this.t().auth.registered);
           this.router.navigateByUrl(this.returnUrl());
         },
         error: (err) => {
           this.loading.set(false);
-          this.toast.error(err.error?.message || 'Registration failed. Username might be taken.');
+          this.toast.error(err.error?.message || this.t().auth.registerFailed);
         },
       });
     }
