@@ -317,3 +317,31 @@
     }
   }
 }
+
+@media (min-width: 768px) {
+  :host ::ng-deep app-board {
+    --cell-size: clamp(22px, min(3.8vw, calc((100dvh - 27.25rem) / 10)), 56px);
+  }
+}
+
+@media (min-width: 768px) and (max-height: 850px) {
+  .replay-legend {
+    display: none !important;
+  }
+
+  :host ::ng-deep app-board {
+    --cell-size: clamp(22px, min(3.8vw, calc((100dvh - 25rem) / 10)), 56px);
+  }
+}
+
+@media (min-width: 1920px) {
+  :host ::ng-deep app-board {
+    --cell-size: clamp(22px, min(3.4vw, calc((100dvh - 27rem) / 10)), 125px);
+  }
+}
+
+@media (min-width: 2560px) {
+  :host ::ng-deep app-board {
+    --cell-size: clamp(22px, min(3.4vw, calc((100dvh - 30.5rem) / 10)), 125px);
+  }
+}

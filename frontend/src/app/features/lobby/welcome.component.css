@@ -1,0 +1,37 @@
+.scan {
+  opacity: 0;
+  animation: scan 3s steps(3) infinite;
+}
+
+.strike {
+  opacity: 0;
+  animation: strike 3s steps(1) infinite;
+}
+
+@keyframes scan {
+  30% {
+    opacity: 1;
+  }
+  60% {
+    opacity: 0;
+  }
+}
+
+@keyframes strike {
+  10%,
+  80% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scan,
+  .strike {
+    animation: none;
+  }
+
+  .scan,
+  .strike {
+    opacity: 1;
+  }
+}

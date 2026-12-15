@@ -17,6 +17,7 @@ import { I18nService } from '@core/i18n/i18n.service';
   standalone: true,
   imports: [FormsModule, ButtonComponent, IconComponent, WelcomeComponent],
   templateUrl: './lobby.component.html',
+  host: { class: 'flex-1 flex flex-col' },
 })
 export class LobbyComponent implements OnDestroy {
   readonly authState = inject(AuthState);
@@ -34,6 +35,7 @@ export class LobbyComponent implements OnDestroy {
   readonly creatingBotMatch = signal<boolean>(false);
 
   readonly startingAsGuest = signal<GuestMode | null>(null);
+  readonly guestShaking = signal<boolean>(false);
 
   inviteInput = '';
   private matchmakingSub: Subscription | null = null;
@@ -61,11 +63,13 @@ export class LobbyComponent implements OnDestroy {
           else this.createPrivateMatch();
         } else {
           this.startingAsGuest.set(null);
+          this.guestShaking.set(true);
           this.toast.error(this.t().lobby.guestSessionFailed);
         }
       },
       error: (err) => {
         this.startingAsGuest.set(null);
+        this.guestShaking.set(true);
         this.toast.error(err?.error?.message || this.t().lobby.guestFailed);
       },
     });

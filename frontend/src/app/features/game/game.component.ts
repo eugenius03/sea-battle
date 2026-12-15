@@ -25,15 +25,15 @@ import { BoardComponent } from '@shared/components/board/board.component';
 import { ButtonComponent } from '@shared/components/button/button.component';
 import { IconComponent } from '@shared/components/icon/icon.component';
 import { ModalComponent } from '@shared/components/modal/modal.component';
+import { DronePreviewComponent } from './drone-preview.component';
 import { copyToClipboard } from '@shared/utils/clipboard.util';
 import { buildInviteUrl } from '@shared/utils/invite.util';
 import { generateQrCodeSvg } from '@shared/utils/qr-code.util';
-import { NgClass } from '@angular/common';
 
 @Component({
   selector: 'app-game',
   standalone: true,
-  imports: [NgClass, BoardComponent, ButtonComponent, IconComponent, ModalComponent],
+  imports: [BoardComponent, ButtonComponent, IconComponent, ModalComponent, DronePreviewComponent],
   templateUrl: './game.component.html',
   styleUrl: './game.component.scss',
 })

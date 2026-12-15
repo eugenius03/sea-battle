@@ -1,106 +1,76 @@
 @if (!authState.isAuthenticated() || startingAsGuest()) {
-  <app-welcome [loading]="startingAsGuest()" (play)="playAsGuest($event)"></app-welcome>
+  <app-welcome
+    [loading]="startingAsGuest()"
+    [shaking]="guestShaking()"
+    (shaken)="guestShaking.set(false)"
+    (play)="playAsGuest($event)"
+  ></app-welcome>
 } @else {
-  <div
-    class="flex-1 flex flex-col justify-center px-4 sm:px-6 lg:px-8 py-6 sm:py-8 max-w-5xl 2xl:max-w-6xl mx-auto w-full min-h-0"
-  >
-    <header class="mb-10 text-center animate-fade-in">
-      <div
-        class="inline-flex items-center justify-center p-3 mb-4 bg-black text-white shadow-[3px_3px_0px_#000]"
-      >
-        <app-icon name="pixel-ship" [size]="48" class="text-white"></app-icon>
-      </div>
+  <div class="flex-1 flex flex-col justify-center px-4 sm:px-6 lg:px-8 py-6 sm:py-8 max-w-4xl 2xl:max-w-5xl mx-auto w-full min-h-0">
+    <h1 class="mb-8 text-3xl sm:text-5xl font-extrabold uppercase tracking-tight text-black text-center md:text-left">
+      {{ t().lobby.title }}
+    </h1>
 
-      <div class="flex items-center justify-center gap-2">
-        <h1 class="text-3xl sm:text-4xl font-extrabold uppercase tracking-tight text-black">
-          {{ t().appName }}
-        </h1>
-      </div>
-    </header>
-
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl 2xl:max-w-5xl mx-auto">
-      <section
-        class="border-2 border-black shadow-[4px_4px_0px_#000] p-6 sm:p-8 flex flex-col justify-between bg-white relative animate-fade-in"
-      >
-        <div>
-          <div class="flex items-center gap-3 mb-3">
-            <div class="p-2 bg-black text-white">
-              <app-icon name="swords" [size]="20"></app-icon>
-            </div>
-            <h2 class="text-xl font-bold uppercase tracking-tight text-black">{{ t().lobby.quickMatch }}</h2>
-          </div>
-          <div class="grid mb-6">
-            <p
-              class="[grid-area:1/1] self-start text-sm text-neutral-600 leading-relaxed"
-              [class.invisible]="isSearching()"
-            >
-              {{ t().lobby.quickMatchHint }}
-            </p>
-            <div
-              class="[grid-area:1/1] bg-amber-100 border-2 border-black p-3 flex items-center justify-between"
-              [class.invisible]="!isSearching()"
-            >
-              <div class="flex items-center gap-2.5">
-                <div class="w-2.5 h-2.5 bg-black animate-pulse"></div>
-                <span class="text-xs font-bold uppercase tracking-wider text-black">{{ t().lobby.searching }}</span>
-              </div>
-              <span class="text-xs tabular-nums font-bold text-black">
-                {{ t().lobby.position }}: {{ queuePosition() ?? '1' }}
-              </span>
-            </div>
-          </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 w-full max-w-md md:max-w-none mx-auto">
+      <section class="border-2 border-black bg-white shadow-[4px_4px_0px_#000] flex flex-col animate-rise">
+        <div
+          class="h-32 border-b-2 border-black flex-col items-center justify-center gap-2"
+          [class]="isSearching() ? 'flex bg-amber-100' : 'hidden sm:flex bg-neutral-100'"
+          role="status"
+        >
+          @if (isSearching()) {
+            <app-icon name="radar" [size]="48"></app-icon>
+            <span class="text-xs font-bold uppercase tracking-wider tabular-nums text-black animate-shimmer">
+              {{ t().lobby.searching }} {{ t().lobby.position }}: {{ queuePosition() ?? '1' }}
+            </span>
+          } @else {
+            <app-icon name="swords" [size]="48"></app-icon>
+          }
         </div>
 
-        <app-button
-          variant="primary"
-          size="lg"
-          class="w-full"
-          className="w-full"
-          [disabled]="joiningMatch() || creatingBotMatch()"
-          (clicked)="isSearching() ? cancelMatchmaking() : startMatchmaking()"
-        >
-          <span class="flex items-center gap-2 justify-center">
-            @if (!isSearching()) {
-              <app-icon name="swords" [size]="18"></app-icon>
-              {{ t().lobby.findOpponent }}
-            } @else {
-              {{ t().lobby.cancelSearch }}
-            }
-          </span>
-        </app-button>
+        <div class="flex-1 p-5 flex flex-col gap-4">
+          <div class="flex-1">
+            <h2 class="text-xl font-bold uppercase tracking-tight">{{ t().lobby.quickMatch }}</h2>
+            <p class="mt-2 text-sm text-neutral-600">{{ t().lobby.quickMatchHint }}</p>
+          </div>
+
+          <app-button
+            variant="primary"
+            size="lg"
+            class="block"
+            className="w-full"
+            [disabled]="joiningMatch() || creatingBotMatch()"
+            (clicked)="isSearching() ? cancelMatchmaking() : startMatchmaking()"
+          >
+            {{ isSearching() ? t().lobby.cancelSearch : t().lobby.findOpponent }}
+          </app-button>
+        </div>
       </section>
 
-      <section
-        class="border-2 border-black shadow-[4px_4px_0px_#000] p-6 sm:p-8 flex flex-col justify-between bg-white relative animate-fade-in"
-      >
-        <div>
-          <div class="flex items-center gap-3 mb-3">
-            <div class="p-2 bg-black text-white">
-              <app-icon name="users" [size]="20"></app-icon>
-            </div>
-            <h2 class="text-xl font-bold uppercase tracking-tight text-black">{{ t().lobby.friend }}</h2>
-          </div>
-          <p class="text-sm text-neutral-600 mb-6 leading-relaxed">
-            {{ t().lobby.friendHint }}
-          </p>
+      <section class="border-2 border-black bg-white shadow-[4px_4px_0px_#000] flex flex-col animate-rise [animation-delay:80ms]">
+        <div class="hidden sm:flex h-32 border-b-2 border-black bg-neutral-100 items-center justify-center">
+          <app-icon name="users" [size]="48"></app-icon>
         </div>
 
-        <app-button
-          variant="secondary"
-          size="lg"
-          class="w-full"
-          className="w-full"
-          [loading]="creatingMatch()"
-          [disabled]="isSearching() || joiningMatch() || creatingBotMatch()"
-          (clicked)="createPrivateMatch()"
-        >
-          <span class="flex items-center gap-2 justify-center">
-            <app-icon name="plus" [size]="18"></app-icon>
-            {{ t().lobby.createRoom }}
-          </span>
-        </app-button>
+        <div class="flex-1 p-5 flex flex-col gap-4">
+          <div class="flex-1">
+            <h2 class="text-xl font-bold uppercase tracking-tight">{{ t().lobby.friend }}</h2>
+            <p class="mt-2 text-sm text-neutral-600">{{ t().lobby.friendHint }}</p>
+          </div>
 
-        <div class="flex items-stretch gap-2 mt-4">
+          <app-button
+            variant="primary"
+            size="lg"
+            class="block"
+            className="w-full"
+            [loading]="creatingMatch()"
+            [disabled]="isSearching() || joiningMatch() || creatingBotMatch()"
+            (clicked)="createPrivateMatch()"
+          >
+            {{ t().lobby.createRoom }}
+          </app-button>
+
+          <div class="flex items-stretch gap-2">
           <input
             id="inviteInput"
             type="text"
@@ -121,37 +91,28 @@
           >
             {{ t().lobby.join }}
           </app-button>
+          </div>
         </div>
       </section>
 
-      <section
-        class="md:col-span-2 border-2 border-black shadow-[4px_4px_0px_#000] p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6 bg-white relative animate-fade-in"
-      >
-        <div>
-          <div class="flex items-center gap-3 mb-3">
-            <div class="p-2 bg-black text-white">
-              <app-icon name="crosshair" [size]="20"></app-icon>
-            </div>
-            <h2 class="text-xl font-bold uppercase tracking-tight text-black">{{ t().lobby.bot }}</h2>
-          </div>
-          <p class="text-sm text-neutral-600 leading-relaxed">
-            {{ t().lobby.botHint }}
-          </p>
+      <section class="md:col-span-2 border-2 border-black bg-white shadow-[4px_4px_0px_#000] p-4 flex flex-col sm:flex-row sm:items-center gap-4 animate-rise [animation-delay:160ms]">
+        <app-icon name="crosshair" [size]="32" class="hidden sm:block"></app-icon>
+
+        <div class="flex-1">
+          <h2 class="text-base font-bold uppercase tracking-tight">{{ t().lobby.bot }}</h2>
+          <p class="text-sm text-neutral-600">{{ t().lobby.botHint }}</p>
         </div>
 
         <app-button
           variant="secondary"
-          size="lg"
-          class="w-full sm:w-auto shrink-0"
+          size="md"
+          class="block shrink-0"
           className="w-full sm:w-auto"
           [loading]="creatingBotMatch()"
           [disabled]="isSearching() || creatingMatch() || joiningMatch()"
           (clicked)="playAgainstBot()"
         >
-          <span class="flex items-center gap-2 justify-center">
-            <app-icon name="play" [size]="18"></app-icon>
-            {{ t().lobby.bot }}
-          </span>
+          {{ t().lobby.bot }}
         </app-button>
       </section>
     </div>

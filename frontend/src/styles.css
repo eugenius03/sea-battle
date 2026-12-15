@@ -128,3 +128,54 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 
+
+.animate-rise {
+  animation: rise 0.4s ease-out backwards;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+.animate-shake {
+  animation: shake 0.35s steps(2);
+}
+
+@keyframes shake {
+  20%,
+  60% {
+    transform: translateX(-6px);
+  }
+  40%,
+  80% {
+    transform: translateX(6px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .animate-shimmer {
+    background: linear-gradient(90deg, #737373 25%, #000 50%, #737373 75%) 0 0 / 200% 100%;
+    background-clip: text;
+    color: transparent;
+    animation: shimmer 2s linear infinite;
+  }
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-rise,
+  .animate-shake {
+    animation: none;
+  }
+}

@@ -34,6 +34,7 @@ export class AuthComponent implements OnInit {
   readonly mode = signal<AuthMode>('login');
   readonly loading = signal<boolean>(false);
   readonly guestLoading = signal<boolean>(false);
+  readonly shaking = signal<'form' | 'guest' | null>(null);
 
   username = '';
   password = '';
@@ -88,11 +89,13 @@ export class AuthComponent implements OnInit {
           this.toast.success(this.i18n.format(this.t().auth.welcomeGuest, { name: user.username }));
           this.router.navigateByUrl(this.returnUrl());
         } else {
+          this.shaking.set('guest');
           this.toast.error(this.t().auth.guestSessionFailed);
         }
       },
       error: (err) => {
         this.guestLoading.set(false);
+        this.shaking.set('guest');
         this.toast.error(err?.error?.message || this.t().auth.guestFailed);
       },
     });
@@ -121,6 +124,7 @@ export class AuthComponent implements OnInit {
         },
         error: (err) => {
           this.loading.set(false);
+          this.shaking.set('form');
           this.toast.error(err.error?.message || this.t().auth.loginFailed);
         },
       });
@@ -142,6 +146,7 @@ export class AuthComponent implements OnInit {
         },
         error: (err) => {
           this.loading.set(false);
+          this.shaking.set('form');
           this.toast.error(err.error?.message || this.t().auth.registerFailed);
         },
       });

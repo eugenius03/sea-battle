@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideZonelessChangeDetection } from '@angular/core';
 import { provideHttpClient } from '@angular/common/http';
 import { provideRouter } from '@angular/router';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
 import { AuthComponent } from './auth.component';
 import { AuthState } from '@core/state/auth.state';
 
@@ -122,5 +122,24 @@ describe('AuthComponent', () => {
     component.onSubmit();
 
     expect(mockAuthState.register).not.toHaveBeenCalled();
+  });
+
+  it('should shake the form on a failed login', () => {
+    vi.mocked(mockAuthState.login!).mockReturnValue(throwError(() => ({ error: {} })));
+    component.username = 'CaptainJack';
+    component.password = 'wrong';
+
+    component.onSubmit();
+
+    expect(component.shaking()).toBe('form');
+  });
+
+  it('should shake the guest panel on a failed guest login', () => {
+    vi.mocked(mockAuthState.guestLogin!).mockReturnValue(throwError(() => ({ error: {} })));
+    component.guestNickname = 'Brave_Admiral';
+
+    component.onGuestSubmit();
+
+    expect(component.shaking()).toBe('guest');
   });
 });

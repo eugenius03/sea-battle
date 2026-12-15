@@ -11,11 +11,14 @@
     <div class="board-title-group">
       <h3 class="board-title">{{ title }}</h3>
       @if (badge) {
-        <span class="board-badge" [ngClass]="isLocked ? 'badge--locked' : 'badge--' + badgeType">
-          @if (isLocked) {
+        <span
+          class="board-badge"
+          [ngClass]="isLocked && badgeType !== 'waiting' ? 'badge--locked' : 'badge--' + badgeType"
+        >
+          @if (badgeType === 'turn' || badgeType === 'waiting') {
+            <span class="w-2 h-2 bg-current animate-pulse"></span>
+          } @else if (isLocked) {
             <app-icon name="pixel-lock" [size]="12"></app-icon>
-          } @else if (isTurn) {
-            <span class="w-1.5 h-1.5 bg-emerald-300 animate-pulse"></span>
           }
           <span>{{ badge }}</span>
         </span>

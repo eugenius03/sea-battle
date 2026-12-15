@@ -1,15 +1,38 @@
-<div class="flex-1 flex flex-col justify-center gap-10 px-4 sm:px-6 lg:px-8 py-8 w-full">
-  <div class="flex flex-col lg:flex-row items-center justify-center gap-10 lg:gap-16">
-    <div class="w-full max-w-md text-center lg:text-left">
-      <h1 class="text-4xl sm:text-5xl font-extrabold uppercase tracking-tight text-black">
+<div class="flex-1 flex flex-col w-full">
+  <section
+    class="min-h-[calc(100dvh-3.5rem)] flex flex-col lg:flex-row items-center justify-center gap-10 lg:gap-16 px-4 sm:px-6 lg:px-8 py-8"
+  >
+    <div class="w-full max-w-md text-center lg:text-left animate-rise">
+      <h1
+        class="text-5xl sm:text-7xl font-extrabold uppercase leading-none tracking-tight text-black"
+      >
         {{ t().appName }}
       </h1>
-      <p class="text-lg font-medium text-neutral-600 mt-3">{{ t().tagline }}</p>
+      <p class="text-xl font-bold text-neutral-700 mt-4">{{ t().tagline }}</p>
 
-      <form (ngSubmit)="submit('bot')" class="mt-8 space-y-3">
+      <ul class="mt-5 flex flex-wrap justify-center lg:justify-start gap-2">
+        @for (
+          fact of [t().welcome.factGrid, t().welcome.factShips, t().welcome.factGuest];
+          track fact
+        ) {
+          <li
+            class="border-2 border-black bg-white px-2 py-1 text-xs font-bold uppercase font-mono"
+          >
+            {{ fact }}
+          </li>
+        }
+      </ul>
+
+      <form
+        (ngSubmit)="submit('bot')"
+        class="mt-8 space-y-3"
+        [class.animate-shake]="shaking()"
+        (animationend)="shaken.emit()"
+      >
         <div class="flex items-stretch gap-2">
           <label for="nickname" class="sr-only">{{ t().welcome.nickname }}</label>
           <input
+            #nicknameInput
             id="nickname"
             name="nickname"
             type="text"
@@ -56,42 +79,116 @@
         </div>
       </form>
 
-      <a
-        routerLink="/auth"
-        class="mt-3 flex items-center justify-center w-full min-h-[2.625rem] px-4 py-2 text-sm font-bold uppercase border-2 border-black bg-white text-black hover:bg-neutral-100 active:bg-neutral-200 transition-colors"
-      >
-        {{ t().welcome.signIn }}
-      </a>
-
-      <p class="text-sm text-neutral-600 mt-3">
-        {{ t().welcome.noAccount }} {{ t().welcome.findRandom }}
+      <p class="text-sm text-neutral-600 mt-4">
+        <a
+          routerLink="/auth"
+          class="font-bold text-black underline underline-offset-4 decoration-2 hover:text-accent"
+        >
+          {{ t().welcome.signIn }}
+        </a>
+        <span class="block mt-1">{{ t().welcome.findRandom }}</span>
       </p>
     </div>
 
-    <app-demo-board class="block"></app-demo-board>
-  </div>
+    <app-demo-board class="block animate-rise [animation-delay:120ms]"></app-demo-board>
+  </section>
 
-  <ul class="grid grid-cols-1 sm:grid-cols-3 gap-6 w-full max-w-3xl mx-auto">
-    <li class="flex items-start gap-3">
-      <app-icon name="pixel-ship" [size]="24"></app-icon>
-      <p class="text-sm text-neutral-600">
-        <span class="block font-bold uppercase text-black">{{ t().welcome.placeShips }}</span>
-        {{ t().welcome.placeShipsHint }}
-      </p>
-    </li>
-    <li class="flex items-start gap-3">
-      <app-icon name="radar" [size]="24"></app-icon>
-      <p class="text-sm text-neutral-600">
-        <span class="block font-bold uppercase text-black">{{ t().welcome.radar }}</span>
-        {{ t().welcome.radarHint }}
-      </p>
-    </li>
-    <li class="flex items-start gap-3">
-      <app-icon name="drone" [size]="24"></app-icon>
-      <p class="text-sm text-neutral-600">
-        <span class="block font-bold uppercase text-black">{{ t().welcome.attack }}</span>
-        {{ t().welcome.attackHint }}
-      </p>
-    </li>
-  </ul>
+  <section class="px-4 sm:px-6 lg:px-8 py-16 w-full max-w-5xl mx-auto">
+    <h2 class="text-3xl font-extrabold uppercase text-center lg:text-left">
+      {{ t().welcome.kitTitle }}
+    </h2>
+
+    <ul class="mt-8 grid grid-cols-1 md:grid-cols-3 gap-6">
+      <li class="border-2 border-black bg-white shadow-[4px_4px_0px_#000] flex flex-col">
+        <div
+          class="h-40 border-b-2 border-black bg-neutral-100 flex flex-col items-center justify-center gap-2"
+          aria-hidden="true"
+        >
+          @for (row of fleetRows; track $index) {
+            <div class="flex gap-3">
+              @for (ship of row; track $index) {
+                <div class="flex">
+                  @for (cell of ship; track $index) {
+                    <span class="size-4 -ml-0.5 border-2 border-black bg-neutral-800"></span>
+                  }
+                </div>
+              }
+            </div>
+          }
+        </div>
+        <div class="p-4">
+          <h3 class="flex items-center gap-2 text-base font-bold uppercase">
+            <app-icon name="pixel-ship" [size]="24"></app-icon>
+            {{ t().welcome.placeShips }}
+          </h3>
+          <p class="mt-2 text-sm text-neutral-600">{{ t().welcome.placeShipsHint }}</p>
+        </div>
+      </li>
+
+      <li class="border-2 border-black bg-white shadow-[4px_4px_0px_#000] flex flex-col">
+        <div
+          class="h-40 border-b-2 border-black bg-neutral-100 flex items-center justify-center"
+          aria-hidden="true"
+        >
+          <div class="grid grid-cols-3">
+            @for (cell of scanCells; track $index) {
+              <span class="size-8 -ml-0.5 -mt-0.5 border-2 border-black bg-white">
+                <span
+                  class="scan block size-full bg-accent"
+                  [style.animation-delay.ms]="($index % 3) * 300"
+                ></span>
+              </span>
+            }
+          </div>
+        </div>
+        <div class="p-4">
+          <h3 class="flex items-center gap-2 text-base font-bold uppercase">
+            <app-icon name="radar" [size]="24"></app-icon>
+            {{ t().welcome.radar }}
+          </h3>
+          <p class="mt-2 text-sm text-neutral-600">{{ t().welcome.radarHint }}</p>
+        </div>
+      </li>
+
+      <li class="border-2 border-black bg-white shadow-[4px_4px_0px_#000] flex flex-col">
+        <div
+          class="h-40 border-b-2 border-black bg-neutral-100 flex items-center justify-center"
+          aria-hidden="true"
+        >
+          <div class="grid grid-cols-3">
+            @for (struck of strikeCells; track $index) {
+              <span class="size-8 -ml-0.5 -mt-0.5 border-2 border-black bg-white">
+                @if (struck) {
+                  <span class="strike block size-full bg-red-500"></span>
+                }
+              </span>
+            }
+          </div>
+        </div>
+        <div class="p-4">
+          <h3 class="flex items-center gap-2 text-base font-bold uppercase">
+            <app-icon name="drone" [size]="24"></app-icon>
+            {{ t().welcome.attack }}
+          </h3>
+          <p class="mt-2 text-sm text-neutral-600">{{ t().welcome.attackHint }}</p>
+        </div>
+      </li>
+    </ul>
+  </section>
+
+  <section class="bg-black text-white px-4 py-14 flex flex-col items-center gap-6 text-center">
+    <h2 class="text-3xl sm:text-4xl font-extrabold uppercase !text-white">
+      {{ t().welcome.closeTitle }}
+    </h2>
+    <app-button
+      variant="primary"
+      size="lg"
+      className="!border-white !shadow-[3px_3px_0px_#fff]"
+      [loading]="loading() === 'bot'"
+      [disabled]="loading() === 'friend'"
+      (clicked)="playFromBottom(nicknameInput)"
+    >
+      {{ t().welcome.playBot }}
+    </app-button>
+  </section>
 </div>

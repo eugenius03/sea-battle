@@ -35,7 +35,8 @@ export class BoardComponent implements OnDestroy {
   @Input() title = 'Board';
   @Input() subtitle = '';
   @Input() badge = '';
-  @Input() badgeType: 'neutral' | 'accent' | 'danger' | 'success' | 'warn' = 'neutral';
+  @Input() badgeType: 'neutral' | 'accent' | 'danger' | 'success' | 'warn' | 'turn' | 'waiting' =
+    'neutral';
   @Input() cells: BoardCell[] = [];
   @Input() isPlayerBoard = false;
   @Input() isReady = false;
