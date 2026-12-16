@@ -5,12 +5,17 @@ import com.chnu.seabattle.dto.match.MatchHistoryResponse;
 import com.chnu.seabattle.dto.match.MatchInviteResponse;
 import com.chnu.seabattle.dto.match.MatchResponse;
 import com.chnu.seabattle.entity.Match;
+import com.chnu.seabattle.entity.MatchType;
+import com.chnu.seabattle.entity.User;
+import com.chnu.seabattle.enums.UserType;
+import com.chnu.seabattle.exception.GameRuleViolationException;
 import com.chnu.seabattle.exception.ResourceNotFoundException;
 import com.chnu.seabattle.service.GameBotService;
 import com.chnu.seabattle.service.MatchService;
 import com.chnu.seabattle.service.MatchmakingService;
 import com.chnu.seabattle.service.RematchFacade;
 import com.chnu.seabattle.service.UserService;
+import com.chnu.seabattle.util.MatchUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
@@ -38,17 +43,28 @@ public class MatchController {
     private final RematchFacade rematchFacade;
 
     @PostMapping("/create")
-    public MatchInviteResponse createMatch() {
-        UUID userId = userService.getAuthenticatedUser().getId();
-        Match match = matchService.createMatch(userId);
+    public MatchInviteResponse createMatch(
+            @RequestParam() MatchType matchType
+    ) {
+        User user = userService.getAuthenticatedUser();
 
-        return new MatchInviteResponse(match.getInviteToken(), userId);
+        if (MatchUtils.isBotMatch(matchType)) {
+            throw new GameRuleViolationException(ErrorConstants.INVALID_MATCH_TYPE);
+        }
+
+        if (user.getUserType().equals(UserType.GUEST) && MatchType.DRONES.equals(matchType)) {
+            throw new GameRuleViolationException(String.format(ErrorConstants.MATCH_TYPE_NOT_ALLOWED, "guests"));
+        }
+        
+        Match match = matchService.createMatch(user.getId(), matchType);
+
+        return new MatchInviteResponse(match.getInviteToken(), user.getId());
     }
 
     @PostMapping("/bot")
-    public MatchInviteResponse createBotMatch() {
+    public MatchInviteResponse createBotMatch(@RequestParam() MatchType difficulty) {
         UUID userId = userService.getAuthenticatedUser().getId();
-        Match match = gameBotService.createBotMatch(userId);
+        Match match = gameBotService.createBotMatch(userId, difficulty);
 
         return new MatchInviteResponse(match.getInviteToken(), userId);
     }
@@ -72,9 +88,20 @@ public class MatchController {
     }
 
     @PostMapping("/find")
-    public ResponseEntity<Void> findGame() {
-        UUID userId = userService.getAuthenticatedUser().getId();
-        matchmakingService.joinQueue(userId);
+    public ResponseEntity<Void> findGame(
+            @RequestParam() MatchType matchType
+    ) {
+        User user = userService.getAuthenticatedUser();
+
+        if (MatchUtils.isBotMatch(matchType)) {
+            throw new GameRuleViolationException(ErrorConstants.INVALID_MATCH_TYPE);
+        }
+
+        if (user.getUserType().equals(UserType.GUEST) && MatchType.DRONES.equals(matchType)) {
+            throw new GameRuleViolationException(String.format(ErrorConstants.MATCH_TYPE_NOT_ALLOWED, "guests"));
+        }
+
+        matchmakingService.joinQueue(user.getId(), matchType);
         return ResponseEntity.accepted().build();
     }
 

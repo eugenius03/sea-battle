@@ -21,6 +21,7 @@ public final class ErrorConstants {
     public static final String ACTION_NOT_ALLOWED = "Action not allowed";
     public static final String USER_NOT_AUTHENTICATED = "User is not authenticated";
     public static final String SHORT_PASSWORD = "Your password is too short";
+    public static final String MATCH_TYPE_NOT_ALLOWED = "Match type not allowed for %s";
 
     // --- Match rules ---
     public static final String ONLY_TWO_PLAYERS = "Match must have exactly 2 players";
@@ -39,6 +40,8 @@ public final class ErrorConstants {
     // --- Ship placement ---
     public static final String INVALID_SHIP_PLACEMENT = "Invalid ship placement: out of bounds or overlapping";
     public static final String SHIP_TYPE_LIMIT = "Ship limit reached for type: %s";
+    public static final String INVALID_BOT_MATCH_TYPE = "Bot match requires a bot difficulty: BOT_EASY, BOT_MEDIUM or BOT_HARD";
+    public static final String INVALID_MATCH_TYPE = "Multiplayer match requires a match type: CLASSIC, DRONES";
     public static final String INVALID_FLEET = "Invalid fleet: place every ship within bounds without touching before getting ready";
 
     // --- Move strategy ---

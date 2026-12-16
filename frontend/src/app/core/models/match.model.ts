@@ -2,6 +2,9 @@ import { ShipResponse } from './game.model';
 
 export type MatchStatus = 'WAITING' | 'PLANNING' | 'IN_PROGRESS' | 'FINISHED';
 export type MatchResult = 'WON' | 'LOST';
+export type MultiplayerType = 'CLASSIC' | 'DRONES';
+export type MatchType = MultiplayerType | BotDifficulty;
+export type BotDifficulty = 'BOT_EASY' | 'BOT_MEDIUM' | 'BOT_HARD';
 
 export interface MatchInviteResponse {
   inviteToken: string;

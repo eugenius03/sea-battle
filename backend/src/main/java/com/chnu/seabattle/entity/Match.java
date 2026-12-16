@@ -38,6 +38,10 @@ public class Match {
     @Column(nullable = false)
     private MatchStatus status;
 
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private MatchType type;
+
     @Column(nullable = false, unique = true, updatable = false)
     private String inviteToken;
 

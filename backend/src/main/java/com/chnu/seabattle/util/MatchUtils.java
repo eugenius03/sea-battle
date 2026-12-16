@@ -4,10 +4,12 @@ import com.chnu.seabattle.constants.ErrorConstants;
 import com.chnu.seabattle.entity.Match;
 import com.chnu.seabattle.entity.MatchPlayer;
 import com.chnu.seabattle.entity.MatchStatus;
+import com.chnu.seabattle.entity.MatchType;
 import com.chnu.seabattle.exception.GameRuleViolationException;
 import com.chnu.seabattle.exception.ResourceNotFoundException;
 
 import java.util.Arrays;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.UUID;
 
@@ -52,5 +54,9 @@ public class MatchUtils {
     public static boolean isWinner(Match match, UUID userId) {
         return match.getPlayers().stream()
                 .anyMatch(p -> p.getUserId().equals(userId) && p.getId().equals(match.getWinnerId()));
+    }
+
+    public static boolean isBotMatch(MatchType matchType) {
+        return EnumSet.of(MatchType.BOT_EASY, MatchType.BOT_MEDIUM, MatchType.BOT_HARD).contains(matchType);
     }
 }

@@ -1,12 +1,14 @@
 import { computed, Injectable, signal } from '@angular/core';
 import { GameInfoResponse, ShipResponse } from '@core/models/game.model';
-import { MatchStatus } from '@core/models/match.model';
+import { MatchStatus, MatchType } from '@core/models/match.model';
 
 @Injectable({ providedIn: 'root' })
 export class MatchState {
   readonly inviteToken = signal<string>('');
   readonly matchPlayerId = signal<string>('');
   readonly matchStatus = signal<MatchStatus>('WAITING');
+  readonly matchType = signal<MatchType | null>(null);
+  readonly dronesEnabled = computed(() => this.matchType() !== 'CLASSIC');
   readonly currentTurnPlayerId = signal<string | null>(null);
   readonly isItMyTurn = computed(
     () =>
@@ -25,6 +27,7 @@ export class MatchState {
       info.matchStatus === 'WAITING' && this.isOpponentConnected() ? 'PLANNING' : info.matchStatus;
     this.matchStatus.set(resolvedStatus);
     this.matchPlayerId.set(info.matchPlayerId);
+    this.matchType.set(info.matchType ?? null);
     this.currentTurnPlayerId.set(info.currentTurnPlayerId);
     if (info.matchStatus === 'FINISHED' && info.currentTurnPlayerId) {
       this.winnerPlayerId.set(info.currentTurnPlayerId);
@@ -35,6 +38,7 @@ export class MatchState {
     this.inviteToken.set('');
     this.matchPlayerId.set('');
     this.matchStatus.set('WAITING');
+    this.matchType.set(null);
     this.currentTurnPlayerId.set(null);
     this.isOpponentConnected.set(false);
     this.isOpponentReady.set(false);

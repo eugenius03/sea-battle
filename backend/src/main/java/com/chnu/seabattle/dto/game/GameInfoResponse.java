@@ -3,6 +3,7 @@ package com.chnu.seabattle.dto.game;
 import com.chnu.seabattle.dto.move.MoveResponse;
 import com.chnu.seabattle.dto.ship.ShipResponse;
 import com.chnu.seabattle.entity.MatchStatus;
+import com.chnu.seabattle.entity.MatchType;
 import com.chnu.seabattle.entity.MoveType;
 import lombok.Builder;
 
@@ -18,7 +19,8 @@ public record GameInfoResponse(
         MatchStatus matchStatus,
         UUID matchPlayerId,
         Map<MoveType, Long> droneUsage,
-        UUID currentTurnPlayerId
+        UUID currentTurnPlayerId,
+        MatchType matchType
 ) {
 
 }

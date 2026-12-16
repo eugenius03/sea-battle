@@ -1,4 +1,4 @@
-import { Component, inject, OnDestroy, signal } from '@angular/core';
+import { Component, computed, inject, OnDestroy, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Subscription } from 'rxjs';
@@ -11,11 +11,13 @@ import { IconComponent } from '@shared/components/icon/icon.component';
 import { extractInviteCode } from '@shared/utils/invite.util';
 import { GuestMode, GuestPlay, WelcomeComponent } from './welcome.component';
 import { I18nService } from '@core/i18n/i18n.service';
+import { BotDifficulty, MultiplayerType } from '@core/models/match.model';
+import { SegmentedControlComponent, SegmentOption } from '@shared/components/segmented-control/segmented-control.component';
 
 @Component({
   selector: 'app-lobby',
   standalone: true,
-  imports: [FormsModule, ButtonComponent, IconComponent, WelcomeComponent],
+  imports: [FormsModule, ButtonComponent, IconComponent, SegmentedControlComponent, WelcomeComponent],
   templateUrl: './lobby.component.html',
   host: { class: 'flex-1 flex flex-col' },
 })
@@ -33,6 +35,22 @@ export class LobbyComponent implements OnDestroy {
   readonly creatingMatch = signal<boolean>(false);
   readonly joiningMatch = signal<boolean>(false);
   readonly creatingBotMatch = signal<boolean>(false);
+  readonly botDifficulty = signal<BotDifficulty>('BOT_MEDIUM');
+  readonly difficultyOptions = computed<SegmentOption<BotDifficulty>[]>(() => [
+    { value: 'BOT_EASY', label: this.t().lobby.difficultyEasy },
+    { value: 'BOT_MEDIUM', label: this.t().lobby.difficultyMedium },
+    { value: 'BOT_HARD', label: this.t().lobby.difficultyHard },
+  ]);
+
+  readonly isGuest = computed(() => this.authState.user()?.userType === 'GUEST');
+  readonly roomType = signal<MultiplayerType>('DRONES');
+  readonly quickType = signal<MultiplayerType>('DRONES');
+  readonly selectedQuickType = computed<MultiplayerType>(() => (this.isGuest() ? 'CLASSIC' : this.quickType()));
+  readonly selectedRoomType = computed<MultiplayerType>(() => (this.isGuest() ? 'CLASSIC' : this.roomType()));
+  readonly roomTypeOptions = computed<SegmentOption<MultiplayerType>[]>(() => [
+    { value: 'CLASSIC', label: this.t().lobby.modeClassic },
+    { value: 'DRONES', label: this.t().lobby.modeDrones },
+  ]);
 
   readonly startingAsGuest = signal<GuestMode | null>(null);
   readonly guestShaking = signal<boolean>(false);
@@ -105,7 +123,7 @@ export class LobbyComponent implements OnDestroy {
       .then(() => {
         if (!this.isSearching()) return;
 
-        this.matchService.findGame().subscribe({
+        this.matchService.findGame(this.selectedQuickType()).subscribe({
           error: () => {
             this.toast.error(this.t().lobby.queueFailed);
             this.cancelMatchmaking();
@@ -129,7 +147,7 @@ export class LobbyComponent implements OnDestroy {
 
   createPrivateMatch(): void {
     this.creatingMatch.set(true);
-    this.matchService.createMatch().subscribe({
+    this.matchService.createMatch(this.selectedRoomType()).subscribe({
       next: (res) => {
         this.creatingMatch.set(false);
         this.router.navigate(['/game', res.inviteToken]);
@@ -144,7 +162,7 @@ export class LobbyComponent implements OnDestroy {
 
   playAgainstBot(): void {
     this.creatingBotMatch.set(true);
-    this.matchService.createBotMatch().subscribe({
+    this.matchService.createBotMatch(this.botDifficulty()).subscribe({
       next: (res) => {
         this.creatingBotMatch.set(false);
         this.router.navigate(['/game', res.inviteToken]);

@@ -1,4 +1,4 @@
-import { MatchStatus } from './match.model';
+import { MatchStatus, MatchType } from './match.model';
 import { MoveResponse, MoveType } from './move.model';
 
 export type Orientation = 'HORIZONTAL' | 'VERTICAL';
@@ -42,6 +42,7 @@ export interface GameInfoResponse {
   matchPlayerId: string;
   droneUsage: Record<MoveType, number>;
   currentTurnPlayerId: string | null;
+  matchType?: MatchType;
 }
 
 export interface FireResponse {

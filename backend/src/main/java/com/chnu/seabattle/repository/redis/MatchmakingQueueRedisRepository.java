@@ -1,5 +1,6 @@
 package com.chnu.seabattle.repository.redis;
 
+import com.chnu.seabattle.entity.MatchType;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.script.DefaultRedisScript;
@@ -38,30 +39,30 @@ public class MatchmakingQueueRedisRepository {
 
     private final StringRedisTemplate redisTemplate;
 
-    public String pairOrEnqueue(UUID userId, long timestamp) {
+    public String pairOrEnqueue(UUID userId, MatchType matchType, long timestamp) {
         return redisTemplate.execute(
                 PAIR_AND_ENQUEUE_SCRIPT,
-                List.of(QUEUE_KEY),
+                List.of(queueKey(matchType)),
                 userId.toString(),
                 String.valueOf(timestamp)
         );
     }
 
-    public void remove(UUID userId) {
-        redisTemplate.opsForZSet().remove(QUEUE_KEY, userId.toString());
+    public void remove(UUID userId, MatchType matchType) {
+        redisTemplate.opsForZSet().remove(queueKey(matchType), userId.toString());
     }
 
-    public Long getPosition(UUID userId) {
-        Long rank = redisTemplate.opsForZSet().rank(QUEUE_KEY, userId.toString());
+    public Long getPosition(UUID userId, MatchType matchType) {
+        Long rank = redisTemplate.opsForZSet().rank(queueKey(matchType), userId.toString());
         return rank != null ? rank + 1 : null;
     }
 
-    public Set<String> getWaitingPlayers() {
-        Set<String> players = redisTemplate.opsForZSet().range(QUEUE_KEY, 0, -1);
+    public Set<String> getWaitingPlayers(MatchType matchType) {
+        Set<String> players = redisTemplate.opsForZSet().range(queueKey(matchType), 0, -1);
         return players != null ? players : Set.of();
     }
 
-    public Long getQueueSize() {
-        return redisTemplate.opsForZSet().size(QUEUE_KEY);
+    private String queueKey(MatchType matchType) {
+        return QUEUE_KEY + ":" + matchType;
     }
 }

@@ -43,7 +43,7 @@ public class AttackDroneStrategy extends AbstractAttackStrategy {
     @Override
     public void validate(Match match, UUID shooterId, MoveRequest moveRequest) {
         long used = moveService.countUsagesForMoveType(match.getId(), shooterId, getType());
-        if (used >= droneConfig.getAttackMaxUsages()) {
+        if (used >= droneConfig.limitFor(match.getType(), getType())) {
             throw new GameRuleViolationException(ErrorConstants.DRONE_LIMIT_EXCEEDED);
         }
     }

@@ -14,9 +14,9 @@ import com.chnu.seabattle.dto.ws.RematchMessage;
 import com.chnu.seabattle.entity.Match;
 import com.chnu.seabattle.entity.MatchPlayer;
 import com.chnu.seabattle.entity.MatchStatus;
+import com.chnu.seabattle.entity.MatchType;
 import com.chnu.seabattle.entity.Move;
 import com.chnu.seabattle.enums.MatchResult;
-import com.chnu.seabattle.enums.UserType;
 import com.chnu.seabattle.exception.BadRequestException;
 import com.chnu.seabattle.exception.GameRuleViolationException;
 import com.chnu.seabattle.exception.ResourceNotFoundException;
@@ -71,8 +71,8 @@ public class MatchService extends AbstractBaseService<Match, Long> {
     }
 
     @Transactional
-    public Match createMatch(UUID userId) {
-        Match match = buildMatch();
+    public Match createMatch(UUID userId, MatchType matchType) {
+        Match match = buildMatch(matchType);
         match = create(match);
 
         MatchPlayer matchPlayer = createMatchPlayer(match, userId);
@@ -83,8 +83,8 @@ public class MatchService extends AbstractBaseService<Match, Long> {
     }
 
     @Transactional
-    public Match createMatch(UUID player1Id, UUID player2Id) {
-        Match match = buildMatch();
+    public Match createMatch(UUID player1Id, UUID player2Id, MatchType matchType) {
+        Match match = buildMatch(matchType);
 
         match = create(match);
 
@@ -168,15 +168,14 @@ public class MatchService extends AbstractBaseService<Match, Long> {
     }
 
     @Transactional(readOnly = true)
-    public boolean isBotRematch(String inviteToken, UUID userId) {
-        RematchPlayers players = resolveRematchPlayers(inviteToken, userId);
-        return userRepository.findById(players.opponent().getUserId())
-                .orElseThrow(() -> new GameRuleViolationException(ErrorConstants.PLAYER_NOT_FOUND))
-                .getUserType() == UserType.BOT;
+    public MatchType getMatchType(String inviteToken) {
+        Optional<Match> optionalMatch = matchRepository.findByInviteToken(inviteToken);
+        return optionalMatch.map(Match::getType)
+                .orElseThrow(() -> new ResourceNotFoundException(ErrorConstants.MATCH_NOT_FOUND));
     }
 
     @Transactional
-    public Optional<MatchInviteResponse> processRematch(String inviteToken, UUID userId) {
+    public Optional<MatchInviteResponse> processRematch(String inviteToken, UUID userId, MatchType matchType) {
         RematchPlayers players = resolveRematchPlayers(inviteToken, userId);
         MatchPlayer requester = players.requester();
         MatchPlayer opponent = players.opponent();
@@ -188,7 +187,7 @@ public class MatchService extends AbstractBaseService<Match, Long> {
             return Optional.empty();
         }
 
-        Match newMatch = buildMatch();
+        Match newMatch = buildMatch(matchType);
         MatchPlayer p1 = createMatchPlayer(newMatch, requester.getUserId());
         newMatch.getPlayers().add(p1);
         update(newMatch);
@@ -241,9 +240,10 @@ public class MatchService extends AbstractBaseService<Match, Long> {
     private record RematchPlayers(MatchPlayer requester, MatchPlayer opponent) {
     }
 
-    private Match buildMatch() {
+    private Match buildMatch(MatchType matchType) {
         Match match = new Match();
         match.setStatus(MatchStatus.WAITING);
+        match.setType(matchType);
         match.setInviteToken(generateInviteToken());
         return create(match);
     }

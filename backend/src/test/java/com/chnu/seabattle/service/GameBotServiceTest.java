@@ -7,12 +7,14 @@ import com.chnu.seabattle.dto.move.MoveRequest;
 import com.chnu.seabattle.entity.Match;
 import com.chnu.seabattle.entity.MatchPlayer;
 import com.chnu.seabattle.entity.MatchStatus;
+import com.chnu.seabattle.entity.MatchType;
 import com.chnu.seabattle.entity.Move;
 import com.chnu.seabattle.entity.MoveResult;
 import com.chnu.seabattle.entity.MoveType;
 import com.chnu.seabattle.entity.User;
 import com.chnu.seabattle.enums.CellState;
 import com.chnu.seabattle.enums.UserType;
+import com.chnu.seabattle.exception.BadRequestException;
 import com.chnu.seabattle.exception.ResourceNotFoundException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -645,9 +647,9 @@ class GameBotServiceTest {
         Match match = botMatch(MatchStatus.PLANNING, false);
         match.getPlayers().get(0).setUserId(botUser.getId());
         match.getPlayers().get(1).setUserId(humanUserId);
-        when(matchService.createMatch(humanUserId, botUser.getId())).thenReturn(match);
+        when(matchService.createMatch(humanUserId, botUser.getId(), MatchType.BOT_HARD)).thenReturn(match);
 
-        Match created = bot.createBotMatch(humanUserId);
+        Match created = bot.createBotMatch(humanUserId, MatchType.BOT_HARD);
 
         assertEquals(match, created);
         MatchPlayer botPlayer = match.getPlayers().get(0);
@@ -661,7 +663,7 @@ class GameBotServiceTest {
     void createBotMatchWithoutBot() {
         when(userService.findByUsername(BotConstants.BOT_USERNAME)).thenReturn(Optional.empty());
 
-        assertThrows(ResourceNotFoundException.class, () -> bot.createBotMatch(UUID.randomUUID()));
+        assertThrows(ResourceNotFoundException.class, () -> bot.createBotMatch(UUID.randomUUID(), MatchType.BOT_HARD));
         verifyNoInteractions(gameService);
     }
 
@@ -691,5 +693,69 @@ class GameBotServiceTest {
         when(matchService.findByInviteTokenForGame("nope")).thenReturn(Optional.empty());
 
         assertThrows(ResourceNotFoundException.class, () -> bot.playTurn("nope"));
+    }
+
+    @Test
+    @DisplayName("difficultyFor maps bot match types and defaults to HARD")
+    void difficultyMapping() {
+        assertEquals(BotConstants.EASY, BotConstants.difficultyFor(MatchType.BOT_EASY));
+        assertEquals(BotConstants.MEDIUM, BotConstants.difficultyFor(MatchType.BOT_MEDIUM));
+        assertEquals(BotConstants.HARD, BotConstants.difficultyFor(MatchType.BOT_HARD));
+        assertEquals(BotConstants.HARD, BotConstants.difficultyFor(null));
+    }
+
+    @Test
+    @DisplayName("Easy difficulty never uses drones")
+    void easyNeverUsesDrones() {
+        for (int i = 0; i < 20; i++) {
+            MoveRequest request = bot.chooseShot(List.of(), type -> 5, BotConstants.EASY);
+            assertEquals(MoveType.STANDARD, request.moveType());
+        }
+    }
+
+    @Test
+    @DisplayName("pickCell with top-N stays inside the N heaviest cells in hunt mode")
+    void pickCellTopN() {
+        CellState[][] state = grid(1, 6);
+        int[][] weights = {{1, 9, 8, 7, 2, 1}};
+        BotConstants.Difficulty topThree = new BotConstants.Difficulty(0.0, 3, true);
+
+        for (int i = 0; i < 50; i++) {
+            Cell cell = bot.pickCell(state, weights, topThree);
+            assertTrue(cell.x() >= 1 && cell.x() <= 3);
+        }
+    }
+
+    @Test
+    @DisplayName("pickCell with chance 1.0 fires at random unshot cells but never at a miss")
+    void pickCellRandomShot() {
+        CellState[][] state = grid(1, 4);
+        state[0][0] = CellState.MISS;
+        int[][] weights = {{0, 9, 1, 1}};
+        BotConstants.Difficulty alwaysRandom = new BotConstants.Difficulty(1.0, 1, true);
+
+        for (int i = 0; i < 50; i++) {
+            assertTrue(bot.pickCell(state, weights, alwaysRandom).x() >= 1);
+        }
+    }
+
+    @Test
+    @DisplayName("pickCell keeps chasing a hit even when the random-shot chance is 1.0")
+    void pickCellChasesHit() {
+        CellState[][] state = grid(1, 4);
+        state[0][0] = H;
+        int[][] weights = {{0, 9, 1, 1}};
+        BotConstants.Difficulty alwaysRandom = new BotConstants.Difficulty(1.0, 6, true);
+
+        for (int i = 0; i < 50; i++) {
+            assertEquals(new Cell(1, 0), bot.pickCell(state, weights, alwaysRandom));
+        }
+    }
+
+    @Test
+    @DisplayName("createBotMatch rejects a non-bot match type")
+    void createBotMatchRejectsClassic() {
+        assertThrows(BadRequestException.class, () -> bot.createBotMatch(UUID.randomUUID(), MatchType.CLASSIC));
+        verifyNoInteractions(gameService);
     }
 }

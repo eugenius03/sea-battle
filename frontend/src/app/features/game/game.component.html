@@ -327,6 +327,7 @@
         >
           <div
             class="grid grid-cols-3 sm:flex sm:flex-wrap items-center gap-2 sm:gap-2.5 2xl:gap-3.5 w-full sm:w-auto"
+            [class.!grid-cols-1]="!matchState.dronesEnabled()"
           >
             <button
               type="button"
@@ -353,92 +354,94 @@
               </div>
             </button>
 
-            <app-drone-preview
-              type="SURVEILLANCE_DRONE"
-              [selected]="
-                matchState.isItMyTurn() &&
-                moveState.selectedMoveType() === 'SURVEILLANCE_DRONE' &&
-                !moveState.hoveredEnemyCell()
-              "
-            >
-              <button
-                type="button"
-                (click)="
-                  matchState.isItMyTurn() && moveState.surveillanceRemaining() > 0
-                    ? selectWeapon('SURVEILLANCE_DRONE')
-                    : null
+            @if (matchState.dronesEnabled()) {
+              <app-drone-preview
+                type="SURVEILLANCE_DRONE"
+                [selected]="
+                  matchState.isItMyTurn() &&
+                  moveState.selectedMoveType() === 'SURVEILLANCE_DRONE' &&
+                  !moveState.hoveredEnemyCell()
                 "
-                [disabled]="!matchState.isItMyTurn() || moveState.surveillanceRemaining() === 0"
-                [class.bg-cyan-600]="moveState.selectedMoveType() === 'SURVEILLANCE_DRONE'"
-                [class.text-white]="moveState.selectedMoveType() === 'SURVEILLANCE_DRONE'"
-                [class.bg-neutral-100]="moveState.selectedMoveType() !== 'SURVEILLANCE_DRONE'"
-                [class.text-black]="moveState.selectedMoveType() !== 'SURVEILLANCE_DRONE'"
-                [class.opacity-40]="
-                  !matchState.isItMyTurn() || moveState.surveillanceRemaining() === 0
-                "
-                [class.cursor-not-allowed]="
-                  !matchState.isItMyTurn() || moveState.surveillanceRemaining() === 0
-                "
-                class="drone-btn w-full disabled:pointer-events-none border-2 border-black px-2 sm:px-3.5 2xl:px-5 py-1.5 2xl:py-2.5 flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer transition-colors shadow-[2px_2px_0px_#000]"
-                aria-describedby="radar-preview"
               >
-                <app-icon name="radar" [size]="16"></app-icon>
-                <div class="flex flex-col text-left">
-                  <span class="btn-label text-xs 2xl:text-sm font-bold uppercase leading-tight">{{
-                    t().game.radar
-                  }}</span>
-                  <span
-                    class="btn-sub text-[0.6875rem] 2xl:text-xs tabular-nums font-bold leading-tight"
-                  >
-                    {{ i18n.format(t().game.left, { count: moveState.surveillanceRemaining() }) }}
-                  </span>
-                </div>
-              </button>
-            </app-drone-preview>
+                <button
+                  type="button"
+                  (click)="
+                    matchState.isItMyTurn() && moveState.surveillanceRemaining() > 0
+                      ? selectWeapon('SURVEILLANCE_DRONE')
+                      : null
+                  "
+                  [disabled]="!matchState.isItMyTurn() || moveState.surveillanceRemaining() === 0"
+                  [class.bg-cyan-600]="moveState.selectedMoveType() === 'SURVEILLANCE_DRONE'"
+                  [class.text-white]="moveState.selectedMoveType() === 'SURVEILLANCE_DRONE'"
+                  [class.bg-neutral-100]="moveState.selectedMoveType() !== 'SURVEILLANCE_DRONE'"
+                  [class.text-black]="moveState.selectedMoveType() !== 'SURVEILLANCE_DRONE'"
+                  [class.opacity-40]="
+                    !matchState.isItMyTurn() || moveState.surveillanceRemaining() === 0
+                  "
+                  [class.cursor-not-allowed]="
+                    !matchState.isItMyTurn() || moveState.surveillanceRemaining() === 0
+                  "
+                  class="drone-btn w-full disabled:pointer-events-none border-2 border-black px-2 sm:px-3.5 2xl:px-5 py-1.5 2xl:py-2.5 flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer transition-colors shadow-[2px_2px_0px_#000]"
+                  aria-describedby="radar-preview"
+                >
+                  <app-icon name="radar" [size]="16"></app-icon>
+                  <div class="flex flex-col text-left">
+                    <span class="btn-label text-xs 2xl:text-sm font-bold uppercase leading-tight">{{
+                      t().game.radar
+                    }}</span>
+                    <span
+                      class="btn-sub text-[0.6875rem] 2xl:text-xs tabular-nums font-bold leading-tight"
+                    >
+                      {{ i18n.format(t().game.left, { count: moveState.surveillanceRemaining() }) }}
+                    </span>
+                  </div>
+                </button>
+              </app-drone-preview>
 
-            <app-drone-preview
-              type="ATTACK_DRONE"
-              align="end"
-              [selected]="
-                matchState.isItMyTurn() &&
-                moveState.selectedMoveType() === 'ATTACK_DRONE' &&
-                !moveState.hoveredEnemyCell()
-              "
-            >
-              <button
-                type="button"
-                (click)="
-                  matchState.isItMyTurn() && moveState.attackDronesRemaining() > 0
-                    ? selectWeapon('ATTACK_DRONE')
-                    : null
+              <app-drone-preview
+                type="ATTACK_DRONE"
+                align="end"
+                [selected]="
+                  matchState.isItMyTurn() &&
+                  moveState.selectedMoveType() === 'ATTACK_DRONE' &&
+                  !moveState.hoveredEnemyCell()
                 "
-                [disabled]="!matchState.isItMyTurn() || moveState.attackDronesRemaining() === 0"
-                [class.bg-red-600]="moveState.selectedMoveType() === 'ATTACK_DRONE'"
-                [class.text-white]="moveState.selectedMoveType() === 'ATTACK_DRONE'"
-                [class.bg-neutral-100]="moveState.selectedMoveType() !== 'ATTACK_DRONE'"
-                [class.text-black]="moveState.selectedMoveType() !== 'ATTACK_DRONE'"
-                [class.opacity-40]="
-                  !matchState.isItMyTurn() || moveState.attackDronesRemaining() === 0
-                "
-                [class.cursor-not-allowed]="
-                  !matchState.isItMyTurn() || moveState.attackDronesRemaining() === 0
-                "
-                class="drone-btn w-full disabled:pointer-events-none border-2 border-black px-2 sm:px-3.5 2xl:px-5 py-1.5 2xl:py-2.5 flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer transition-colors shadow-[2px_2px_0px_#000]"
-                aria-describedby="attack-preview"
               >
-                <app-icon name="drone" [size]="16"></app-icon>
-                <div class="flex flex-col text-left">
-                  <span class="btn-label text-xs 2xl:text-sm font-bold uppercase leading-tight">{{
-                    t().game.attack
-                  }}</span>
-                  <span
-                    class="btn-sub text-[0.6875rem] 2xl:text-xs tabular-nums font-bold leading-tight"
-                  >
-                    {{ i18n.format(t().game.left, { count: moveState.attackDronesRemaining() }) }}
-                  </span>
-                </div>
-              </button>
-            </app-drone-preview>
+                <button
+                  type="button"
+                  (click)="
+                    matchState.isItMyTurn() && moveState.attackDronesRemaining() > 0
+                      ? selectWeapon('ATTACK_DRONE')
+                      : null
+                  "
+                  [disabled]="!matchState.isItMyTurn() || moveState.attackDronesRemaining() === 0"
+                  [class.bg-red-600]="moveState.selectedMoveType() === 'ATTACK_DRONE'"
+                  [class.text-white]="moveState.selectedMoveType() === 'ATTACK_DRONE'"
+                  [class.bg-neutral-100]="moveState.selectedMoveType() !== 'ATTACK_DRONE'"
+                  [class.text-black]="moveState.selectedMoveType() !== 'ATTACK_DRONE'"
+                  [class.opacity-40]="
+                    !matchState.isItMyTurn() || moveState.attackDronesRemaining() === 0
+                  "
+                  [class.cursor-not-allowed]="
+                    !matchState.isItMyTurn() || moveState.attackDronesRemaining() === 0
+                  "
+                  class="drone-btn w-full disabled:pointer-events-none border-2 border-black px-2 sm:px-3.5 2xl:px-5 py-1.5 2xl:py-2.5 flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer transition-colors shadow-[2px_2px_0px_#000]"
+                  aria-describedby="attack-preview"
+                >
+                  <app-icon name="drone" [size]="16"></app-icon>
+                  <div class="flex flex-col text-left">
+                    <span class="btn-label text-xs 2xl:text-sm font-bold uppercase leading-tight">{{
+                      t().game.attack
+                    }}</span>
+                    <span
+                      class="btn-sub text-[0.6875rem] 2xl:text-xs tabular-nums font-bold leading-tight"
+                    >
+                      {{ i18n.format(t().game.left, { count: moveState.attackDronesRemaining() }) }}
+                    </span>
+                  </div>
+                </button>
+              </app-drone-preview>
+            }
           </div>
         </div>
       }

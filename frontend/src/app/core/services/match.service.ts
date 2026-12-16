@@ -2,7 +2,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '@env/environment';
-import { MatchDetailsResponse, MatchHistoryResponse, MatchResponse } from '@core/models/match.model';
+import { BotDifficulty, MatchDetailsResponse, MatchHistoryResponse, MatchResponse, MultiplayerType } from '@core/models/match.model';
 
 @Injectable({
   providedIn: 'root',
@@ -11,12 +11,20 @@ export class MatchService {
   private readonly http = inject(HttpClient);
   private readonly baseUrl = `${environment.apiUrl}/match`;
 
-  createMatch(): Observable<MatchResponse> {
-    return this.http.post<MatchResponse>(`${this.baseUrl}/create`, {}, { withCredentials: true });
+  createMatch(matchType: MultiplayerType): Observable<MatchResponse> {
+    return this.http.post<MatchResponse>(
+      `${this.baseUrl}/create`,
+      {},
+      { params: { matchType }, withCredentials: true },
+    );
   }
 
-  createBotMatch(): Observable<MatchResponse> {
-    return this.http.post<MatchResponse>(`${this.baseUrl}/bot`, {}, { withCredentials: true });
+  createBotMatch(difficulty: BotDifficulty): Observable<MatchResponse> {
+    return this.http.post<MatchResponse>(
+      `${this.baseUrl}/bot`,
+      {},
+      { params: { difficulty }, withCredentials: true },
+    );
   }
 
   joinMatch(inviteToken: string): Observable<MatchResponse> {
@@ -38,8 +46,12 @@ export class MatchService {
     );
   }
 
-  findGame(): Observable<void> {
-    return this.http.post<void>(`${this.baseUrl}/find`, {}, { withCredentials: true });
+  findGame(matchType: MultiplayerType): Observable<void> {
+    return this.http.post<void>(
+      `${this.baseUrl}/find`,
+      {},
+      { params: { matchType }, withCredentials: true },
+    );
   }
 
   getMatchHistory(username: string, page = 0, size = 10): Observable<MatchHistoryResponse[]> {

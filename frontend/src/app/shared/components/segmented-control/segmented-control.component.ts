@@ -14,10 +14,11 @@ export interface SegmentOption<T = string> {
 export class SegmentedControlComponent<T = string> {
   readonly options = input.required<SegmentOption<T>[]>();
   readonly selected = input.required<T>();
+  readonly disabled = input<boolean>(false);
   readonly selectionChange = output<T>();
 
   selectOption(val: T): void {
-    if (this.selected() !== val) {
+    if (!this.disabled() && this.selected() !== val) {
       this.selectionChange.emit(val);
     }
   }

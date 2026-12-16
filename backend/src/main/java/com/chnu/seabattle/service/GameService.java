@@ -117,11 +117,9 @@ public class GameService {
         if (match.getStatus() != MatchStatus.IN_PROGRESS) {
             return;
         }
-        match.getPlayers().stream()
-                .filter(p -> p.getId().equals(match.getCurrentPlayerTurnId()))
-                .findFirst()
-                .filter(p -> userService.isBot(p.getUserId()))
-                .ifPresent(p -> eventPublisher.publishEvent(new BotTurnEvent(match.getInviteToken())));
+        if (MatchUtils.isBotMatch(match.getType())) {
+            eventPublisher.publishEvent(new BotTurnEvent(match.getInviteToken()));
+        }
     }
 
     private void updateOrSaveExistingShips(MatchPlayer player, List<Ship> generatedBoard) {
@@ -341,12 +339,13 @@ public class GameService {
                     .filter(val -> !MoveType.STANDARD.equals(val))
                     .collect(Collectors.toMap(
                             val -> val,
-                            val -> (long) droneConfig.getMaxUsagesFor(val)
+                            val -> (long) droneConfig.limitFor(match.getType(), val)
                     ));
 
             return GameInfoResponse.builder()
                     .playerShips(playerShips)
                     .matchStatus(match.getStatus())
+                    .matchType(match.getType())
                     .matchPlayerId(matchPlayer.getId())
                     .droneUsage(initialDroneUsage)
                     .build();
@@ -364,7 +363,7 @@ public class GameService {
                                             && m.getMoveType() == val
                                             && m.isMoveOrigin())
                                     .count();
-                            return droneConfig.getMaxUsagesFor(val) - used;
+                            return droneConfig.limitFor(match.getType(), val) - used;
                         }
                 ));
 
@@ -380,6 +379,7 @@ public class GameService {
         return GameInfoResponse.builder()
                 .playerShips(playerShips)
                 .matchStatus(match.getStatus())
+                .matchType(match.getType())
                 .matchPlayerId(matchPlayer.getId())
                 .playerMoves(playerMoves)
                 .opponentMoves(opponentMoves)

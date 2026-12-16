@@ -30,6 +30,7 @@ import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.never;
@@ -74,7 +75,7 @@ class DroneStrategyTest {
         @Test
         @DisplayName("throws when limit reached")
         void throwsWhenLimitReached() {
-            when(droneConfig.getAttackMaxUsages()).thenReturn(2);
+            when(droneConfig.limitFor(any(), eq(MoveType.ATTACK_DRONE))).thenReturn(2);
             when(moveService.countUsagesForMoveType(match.getId(), shooterId, MoveType.ATTACK_DRONE)).thenReturn(2L);
 
             assertThrows(GameRuleViolationException.class,
@@ -84,7 +85,7 @@ class DroneStrategyTest {
         @Test
         @DisplayName("throws when limit exceeded")
         void throwsWhenLimitExceeded() {
-            when(droneConfig.getAttackMaxUsages()).thenReturn(2);
+            when(droneConfig.limitFor(any(), eq(MoveType.ATTACK_DRONE))).thenReturn(2);
             when(moveService.countUsagesForMoveType(match.getId(), shooterId, MoveType.ATTACK_DRONE)).thenReturn(3L);
 
             assertThrows(GameRuleViolationException.class,
@@ -94,7 +95,7 @@ class DroneStrategyTest {
         @Test
         @DisplayName("passes when under limit")
         void passesWhenUnderLimit() {
-            when(droneConfig.getAttackMaxUsages()).thenReturn(2);
+            when(droneConfig.limitFor(any(), eq(MoveType.ATTACK_DRONE))).thenReturn(2);
             when(moveService.countUsagesForMoveType(match.getId(), shooterId, MoveType.ATTACK_DRONE)).thenReturn(1L);
 
             assertDoesNotThrow(() -> attackStrategy.validate(match, shooterId, attackMoveRequest));
@@ -110,7 +111,7 @@ class DroneStrategyTest {
 
         @BeforeEach
         void setUpMatch() {
-            when(droneConfig.getAttackMaxUsages()).thenReturn(2);
+            when(droneConfig.limitFor(any(), eq(MoveType.ATTACK_DRONE))).thenReturn(2);
             when(moveService.countUsagesForMoveType(any(), any(), any())).thenReturn(0L);
             lenient().when(moveService.create(any(Move.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
@@ -198,7 +199,7 @@ class DroneStrategyTest {
         @Test
         @DisplayName("throws when limit reached")
         void throwsWhenLimitReached() {
-            when(droneConfig.getSurveillanceMaxUsages()).thenReturn(1);
+            when(droneConfig.limitFor(any(), eq(MoveType.SURVEILLANCE_DRONE))).thenReturn(1);
             when(moveService.countUsagesForMoveType(match.getId(), shooterId, MoveType.SURVEILLANCE_DRONE)).thenReturn(1L);
 
             assertThrows(GameRuleViolationException.class,
@@ -208,7 +209,7 @@ class DroneStrategyTest {
         @Test
         @DisplayName("throws when limit exceeded")
         void throwsWhenLimitExceeded() {
-            when(droneConfig.getSurveillanceMaxUsages()).thenReturn(1);
+            when(droneConfig.limitFor(any(), eq(MoveType.SURVEILLANCE_DRONE))).thenReturn(1);
             when(moveService.countUsagesForMoveType(match.getId(), shooterId, MoveType.SURVEILLANCE_DRONE)).thenReturn(2L);
 
             assertThrows(GameRuleViolationException.class,
@@ -218,7 +219,7 @@ class DroneStrategyTest {
         @Test
         @DisplayName("passes when under limit")
         void passesWhenUnderLimit() {
-            when(droneConfig.getSurveillanceMaxUsages()).thenReturn(1);
+            when(droneConfig.limitFor(any(), eq(MoveType.SURVEILLANCE_DRONE))).thenReturn(1);
             when(moveService.countUsagesForMoveType(match.getId(), shooterId, MoveType.SURVEILLANCE_DRONE)).thenReturn(0L);
 
             assertDoesNotThrow(() -> surveillanceStrategy.validate(match, shooterId, surveillanceMoveRequest));

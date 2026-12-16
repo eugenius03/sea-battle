@@ -34,6 +34,16 @@
             <p class="mt-2 text-sm text-neutral-600">{{ t().lobby.quickMatchHint }}</p>
           </div>
 
+          <div [title]="isGuest() ? t().lobby.dronesLocked : ''">
+            <app-segmented-control
+              class="block"
+              [options]="roomTypeOptions()"
+              [selected]="selectedQuickType()"
+              [disabled]="isGuest() || isSearching()"
+              (selectionChange)="quickType.set($event)"
+            ></app-segmented-control>
+          </div>
+
           <app-button
             variant="primary"
             size="lg"
@@ -56,6 +66,16 @@
           <div class="flex-1">
             <h2 class="text-xl font-bold uppercase tracking-tight">{{ t().lobby.friend }}</h2>
             <p class="mt-2 text-sm text-neutral-600">{{ t().lobby.friendHint }}</p>
+          </div>
+
+          <div [title]="isGuest() ? t().lobby.dronesLocked : ''">
+            <app-segmented-control
+              class="block"
+              [options]="roomTypeOptions()"
+              [selected]="selectedRoomType()"
+              [disabled]="isGuest()"
+              (selectionChange)="roomType.set($event)"
+            ></app-segmented-control>
           </div>
 
           <app-button
@@ -95,25 +115,39 @@
         </div>
       </section>
 
-      <section class="md:col-span-2 border-2 border-black bg-white shadow-[4px_4px_0px_#000] p-4 flex flex-col sm:flex-row sm:items-center gap-4 animate-rise [animation-delay:160ms]">
-        <app-icon name="crosshair" [size]="32" class="hidden sm:block"></app-icon>
-
-        <div class="flex-1">
-          <h2 class="text-base font-bold uppercase tracking-tight">{{ t().lobby.bot }}</h2>
-          <p class="text-sm text-neutral-600">{{ t().lobby.botHint }}</p>
+      <section class="md:col-span-2 border-2 border-black bg-white shadow-[4px_4px_0px_#000] flex flex-col md:flex-row md:items-center md:gap-4 md:p-4 animate-rise [animation-delay:160ms]">
+        <div class="hidden sm:flex md:hidden h-32 border-b-2 border-black bg-neutral-100 items-center justify-center">
+          <app-icon name="crosshair" [size]="48"></app-icon>
+        </div>
+        <div class="hidden md:block">
+          <app-icon name="crosshair" [size]="32"></app-icon>
         </div>
 
-        <app-button
-          variant="secondary"
-          size="md"
-          class="block shrink-0"
-          className="w-full sm:w-auto"
-          [loading]="creatingBotMatch()"
-          [disabled]="isSearching() || creatingMatch() || joiningMatch()"
-          (clicked)="playAgainstBot()"
-        >
-          {{ t().lobby.bot }}
-        </app-button>
+        <div class="flex-1 p-5 md:p-0 flex flex-col md:flex-row md:items-center gap-4">
+          <div class="flex-1">
+            <h2 class="text-xl md:text-base font-bold uppercase tracking-tight">{{ t().lobby.bot }}</h2>
+            <p class="mt-2 md:mt-0 text-sm text-neutral-600">{{ t().lobby.botHint }}</p>
+          </div>
+
+          <app-segmented-control
+            class="block shrink-0"
+            [options]="difficultyOptions()"
+            [selected]="botDifficulty()"
+            (selectionChange)="botDifficulty.set($event)"
+          ></app-segmented-control>
+
+          <app-button
+            variant="secondary"
+            size="lg"
+            class="block shrink-0"
+            className="w-full md:w-auto md:px-4 md:py-2 md:text-sm md:min-h-[2.625rem]"
+            [loading]="creatingBotMatch()"
+            [disabled]="isSearching() || creatingMatch() || joiningMatch()"
+            (clicked)="playAgainstBot()"
+          >
+            {{ t().lobby.bot }}
+          </app-button>
+        </div>
       </section>
     </div>
   </div>
