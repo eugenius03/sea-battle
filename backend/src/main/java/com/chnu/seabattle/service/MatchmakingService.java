@@ -22,8 +22,8 @@ public class MatchmakingService {
     private final ApplicationEventPublisher eventPublisher;
 
     public void joinQueue(UUID userId, MatchType matchType) {
-        removeFromQueues(userId);
-        String opponentIdStr = queueRepository.pairOrEnqueue(userId, matchType, System.currentTimeMillis());
+        List<MatchType> otherTypes = QUEUE_TYPES.stream().filter(type -> type != matchType).toList();
+        String opponentIdStr = queueRepository.pairOrEnqueue(userId, matchType, otherTypes, System.currentTimeMillis());
 
         if (opponentIdStr != null) {
             UUID opponentId = UUID.fromString(opponentIdStr);

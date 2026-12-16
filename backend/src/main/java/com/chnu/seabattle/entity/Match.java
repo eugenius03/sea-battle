@@ -45,6 +45,8 @@ public class Match {
     @Column(nullable = false, unique = true, updatable = false)
     private String inviteToken;
 
+    private String rematchInviteToken;
+
     private UUID currentPlayerTurnId;
 
     private UUID winnerId;

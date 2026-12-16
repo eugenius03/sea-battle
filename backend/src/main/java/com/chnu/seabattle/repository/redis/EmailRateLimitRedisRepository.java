@@ -21,12 +21,14 @@ public class EmailRateLimitRedisRepository {
 
     /**
      * Sliding window over a Sorted Set of send timestamps (score = epoch millis).
-     * Drops entries older than the window, then returns how many seconds the caller must wait:
+     * Drops entries older than the window, then computes how many seconds the caller must wait:
      * the longer of the cooldown since the newest send and, if the window is full, the time until
-     * the oldest relevant send leaves the window. Returns 0 when sending is allowed.
-     * KEYS: [1] limiter key. ARGV: [1] now (ms), [2] window (ms), [3] max per window, [4] cooldown (ms).
+     * the oldest relevant send leaves the window. When the wait is 0 the slot is reserved in the same
+     * step, so parallel callers cannot all pass the check.
+     * KEYS: [1] limiter key. ARGV: [1] now (ms), [2] window (ms), [3] max per window, [4] cooldown (ms),
+     * [5] reservation id.
      */
-    private static final DefaultRedisScript<Long> RETRY_AFTER_SCRIPT = new DefaultRedisScript<>(
+    private static final DefaultRedisScript<Long> RESERVE_SCRIPT = new DefaultRedisScript<>(
             """
                     local now = tonumber(ARGV[1])
                     local window = tonumber(ARGV[2])
@@ -43,6 +45,11 @@ public class EmailRateLimitRedisRepository {
                         local blocking = redis.call('ZRANGE', KEYS[1], count - max, count - max, 'WITHSCORES')
                         wait = math.max(wait, tonumber(blocking[2]) + window - now)
                     end
+                    if wait <= 0 then
+                        redis.call('ZADD', KEYS[1], now, ARGV[5])
+                        redis.call('PEXPIRE', KEYS[1], window)
+                        return 0
+                    end
                     return math.ceil(wait / 1000)
                     """,
             Long.class
@@ -50,22 +57,21 @@ public class EmailRateLimitRedisRepository {
 
     private final StringRedisTemplate redisTemplate;
 
-    public Duration retryAfter(EmailTokenPurpose purpose, UUID userId, long nowMillis) {
+    public Duration reserve(EmailTokenPurpose purpose, UUID userId, String reservationId, long nowMillis) {
         Long seconds = redisTemplate.execute(
-                RETRY_AFTER_SCRIPT,
+                RESERVE_SCRIPT,
                 List.of(key(purpose, userId)),
                 String.valueOf(nowMillis),
                 String.valueOf(WINDOW.toMillis()),
                 String.valueOf(MAX_PER_WINDOW),
-                String.valueOf(COOLDOWN.toMillis())
+                String.valueOf(COOLDOWN.toMillis()),
+                reservationId
         );
         return Duration.ofSeconds(seconds != null ? seconds : 0);
     }
 
-    public void recordSend(EmailTokenPurpose purpose, UUID userId, long nowMillis) {
-        String key = key(purpose, userId);
-        redisTemplate.opsForZSet().add(key, UUID.randomUUID().toString(), nowMillis);
-        redisTemplate.expire(key, WINDOW);
+    public void release(EmailTokenPurpose purpose, UUID userId, String reservationId) {
+        redisTemplate.opsForZSet().remove(key(purpose, userId), reservationId);
     }
 
     private static String key(EmailTokenPurpose purpose, UUID userId) {

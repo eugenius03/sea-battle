@@ -6,6 +6,7 @@ import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.script.DefaultRedisScript;
 import org.springframework.stereotype.Repository;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -17,12 +18,15 @@ public class MatchmakingQueueRedisRepository {
     private static final String QUEUE_KEY = "matchmaking:queue";
 
     /**
-     * Atomically peeks at the front of the Sorted Set (rank 0).
-     * If an opponent is waiting and is not the current user: pops and returns the opponent's ID.
-     * If no eligible opponent is waiting: adds the current user with score = timestamp (NX prevents resetting wait time) and returns nil.
+     * KEYS[1] is the queue to join, the remaining keys are the other queues.
+     * Atomically removes the user from the other queues, then pops and returns the longest waiting
+     * opponent of KEYS[1], or enqueues the user (NX keeps the original waiting time) and returns nil.
      */
     private static final DefaultRedisScript<String> PAIR_AND_ENQUEUE_SCRIPT = new DefaultRedisScript<>(
             """
+                    for i = 2, #KEYS do
+                        redis.call('ZREM', KEYS[i], ARGV[1])
+                    end
                     local front = redis.call('ZRANGE', KEYS[1], 0, 0)
                     if #front > 0 then
                         local opponent = front[1]
@@ -39,10 +43,13 @@ public class MatchmakingQueueRedisRepository {
 
     private final StringRedisTemplate redisTemplate;
 
-    public String pairOrEnqueue(UUID userId, MatchType matchType, long timestamp) {
+    public String pairOrEnqueue(UUID userId, MatchType matchType, List<MatchType> otherTypes, long timestamp) {
+        List<String> keys = new ArrayList<>();
+        keys.add(queueKey(matchType));
+        otherTypes.forEach(type -> keys.add(queueKey(type)));
         return redisTemplate.execute(
                 PAIR_AND_ENQUEUE_SCRIPT,
-                List.of(queueKey(matchType)),
+                keys,
                 userId.toString(),
                 String.valueOf(timestamp)
         );

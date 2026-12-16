@@ -149,11 +149,11 @@ public class UserService extends AbstractBaseService<User, UUID> {
             throw new BadRequestException(ErrorConstants.ACTION_NOT_ALLOWED);
         }
 
-        emailService.checkRateLimit(user.getId(), EmailTokenPurpose.VERIFY_EMAIL);
         Optional<User> userOptional = userRepository.findByEmail(email);
         if (userOptional.isPresent() && !userOptional.get().getId().equals(user.getId())) {
             throw new BadRequestException(ErrorConstants.EMAIL_ALREADY_EXISTS);
         }
+        String reservationId = emailService.reserveSendSlot(user.getId(), EmailTokenPurpose.VERIFY_EMAIL);
         if (!Objects.equals(user.getEmail(), email)) {
             user.setEmail(email);
         }
@@ -161,7 +161,7 @@ public class UserService extends AbstractBaseService<User, UUID> {
         secureRandom.nextBytes(bytes);
         String token = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
         emailTokenRedisRepository.issue(EmailTokenPurpose.VERIFY_EMAIL, user.getId(), hashToken(token), VERIFY_EMAIL_TTL);
-        emailService.sendVerificationEmail(user.getId(), email, user.getUsername(), token);
+        emailService.sendVerificationEmail(user.getId(), reservationId, email, user.getUsername(), token);
     }
 
     public void requestResetPassword(String email) {
@@ -173,8 +173,9 @@ public class UserService extends AbstractBaseService<User, UUID> {
             return;
         }
 
+        String reservationId;
         try {
-            emailService.checkRateLimit(user.getId(), EmailTokenPurpose.RESET_PASSWORD);
+            reservationId = emailService.reserveSendSlot(user.getId(), EmailTokenPurpose.RESET_PASSWORD);
         } catch (RateLimitException e) {
             return;
         }
@@ -182,7 +183,7 @@ public class UserService extends AbstractBaseService<User, UUID> {
         secureRandom.nextBytes(bytes);
         String token = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
         emailTokenRedisRepository.issue(EmailTokenPurpose.RESET_PASSWORD, user.getId(), hashToken(token), RESET_EMAIL_TTL);
-        emailService.sendResetEmail(user.getId(), user.getEmail(), user.getUsername(), token);
+        emailService.sendResetEmail(user.getId(), reservationId, user.getEmail(), user.getUsername(), token);
 
     }
 

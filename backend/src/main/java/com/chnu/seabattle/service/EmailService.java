@@ -33,17 +33,20 @@ public class EmailService {
     @Value("${app.frontend-url}")
     private String frontendUrl;
 
-    public void checkRateLimit(UUID userId, EmailTokenPurpose purpose) {
-        Duration retryAfter = emailRateLimitRedisRepository.retryAfter(purpose, userId, Instant.now().toEpochMilli());
+    public String reserveSendSlot(UUID userId, EmailTokenPurpose purpose) {
+        String reservationId = UUID.randomUUID().toString();
+        Duration retryAfter = emailRateLimitRedisRepository.reserve(
+                purpose, userId, reservationId, Instant.now().toEpochMilli());
         if (!Duration.ZERO.equals(retryAfter)) {
             throw new RateLimitException(
                     "Too many requests, try again in " + retryAfter.toSeconds() + " seconds",
                     retryAfter.toSeconds()
             );
         }
+        return reservationId;
     }
 
-    public void sendVerificationEmail(UUID userId, String emailTo, String username, String token) {
+    public void sendVerificationEmail(UUID userId, String reservationId, String emailTo, String username, String token) {
         String link = frontendUrl + "/verify-email?token=" + token;
         String body = buildBody(
                 username,
@@ -52,10 +55,10 @@ public class EmailService {
                 link,
                 "This link expires in 24 hours and can be used once."
         );
-        send(EmailTokenPurpose.VERIFY_EMAIL, userId, emailTo, "Verify your Sea Battle email", body);
+        send(EmailTokenPurpose.VERIFY_EMAIL, userId, reservationId, emailTo, "Verify your Sea Battle email", body);
     }
 
-    public void sendResetEmail(UUID userId, String emailTo, String username, String token) {
+    public void sendResetEmail(UUID userId, String reservationId, String emailTo, String username, String token) {
         String link = frontendUrl + "/reset-password?token=" + token;
         String body = buildBody(
                 username,
@@ -64,7 +67,7 @@ public class EmailService {
                 link,
                 "This link expires in 1 hour and can be used once. If you did not ask for this, you can ignore this email."
         );
-        send(EmailTokenPurpose.RESET_PASSWORD, userId, emailTo, "Reset your Sea Battle password", body);
+        send(EmailTokenPurpose.RESET_PASSWORD, userId, reservationId, emailTo, "Reset your Sea Battle password", body);
     }
 
     private static String buildBody(String username, String message, String buttonText, String link, String footer) {
@@ -80,7 +83,7 @@ public class EmailService {
                 """.formatted(HtmlUtils.htmlEscape(username), message, link, buttonText, link, footer);
     }
 
-    private void send(EmailTokenPurpose purpose, UUID userId, String emailTo, String subject, String htmlBody) {
+    private void send(EmailTokenPurpose purpose, UUID userId, String reservationId, String emailTo, String subject, String htmlBody) {
         try {
             MimeMessage mimeMessage = mailSender.createMimeMessage();
             MimeMessageHelper helper = new MimeMessageHelper(mimeMessage, "UTF-8");
@@ -90,9 +93,9 @@ public class EmailService {
             helper.setText(htmlBody, true);
 
             mailSender.send(mimeMessage);
-            emailRateLimitRedisRepository.recordSend(purpose, userId, Instant.now().toEpochMilli());
             log.info("{} email successfully sent to: {}", purpose, emailTo);
         } catch (MessagingException | MailException e) {
+            emailRateLimitRedisRepository.release(purpose, userId, reservationId);
             log.error("Failed to send {} email to {}: {}", purpose, emailTo, e.getMessage());
             throw new ServerErrorException("Failed to send " + purpose + " email: " + e.getMessage(), e);
         }

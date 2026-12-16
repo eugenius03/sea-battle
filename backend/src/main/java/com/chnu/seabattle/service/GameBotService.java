@@ -362,6 +362,7 @@ public class GameBotService {
     }
 
     private void play(String inviteToken, ToIntFunction<MoveType> limit) {
+        matchService.lock(inviteToken);
         Match match = matchService.findByInviteTokenForGame(inviteToken)
                 .orElseThrow(() -> new ResourceNotFoundException("Invalid invite token: " + inviteToken));
         if (match.getStatus() != MatchStatus.IN_PROGRESS) {

@@ -2,6 +2,7 @@ package com.chnu.seabattle.repository;
 
 import com.chnu.seabattle.entity.Match;
 import com.chnu.seabattle.entity.MatchStatus;
+import com.chnu.seabattle.entity.MatchType;
 import jakarta.persistence.LockModeType;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
@@ -21,6 +22,13 @@ public interface MatchRepository extends JpaRepository<Match, Long> {
     @EntityGraph(attributePaths = {"players"})
     @Query("SELECT m FROM Match m WHERE m.inviteToken = :inviteToken")
     Optional<Match> findByInviteTokenForGame(@Param("inviteToken") String inviteToken);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT m FROM Match m WHERE m.inviteToken = :inviteToken")
+    Optional<Match> lockByInviteToken(@Param("inviteToken") String inviteToken);
+
+    @Query("SELECT m.type FROM Match m WHERE m.inviteToken = :inviteToken")
+    Optional<MatchType> findTypeByInviteToken(@Param("inviteToken") String inviteToken);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @EntityGraph(attributePaths = {"players"})

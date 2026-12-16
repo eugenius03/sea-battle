@@ -20,6 +20,7 @@ public class RematchFacade {
     public Optional<MatchInviteResponse> rematch(String inviteToken, UUID userId) {
         MatchType matchType = matchService.getMatchType(inviteToken);
         if (MatchUtils.isBotMatch(matchType)) {
+            matchService.requireRematchAllowed(inviteToken, userId);
             Match botMatch = gameBotService.createBotMatch(userId, matchType);
             return Optional.of(new MatchInviteResponse(botMatch.getInviteToken(), userId));
         }

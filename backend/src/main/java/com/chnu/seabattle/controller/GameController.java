@@ -2,17 +2,17 @@ package com.chnu.seabattle.controller;
 
 import com.chnu.seabattle.constants.ErrorConstants;
 import com.chnu.seabattle.converter.ShipConverter;
+import com.chnu.seabattle.dto.game.FireResponse;
 import com.chnu.seabattle.dto.game.GameInfoResponse;
 import com.chnu.seabattle.dto.move.MoveRequest;
-import com.chnu.seabattle.dto.game.FireResponse;
 import com.chnu.seabattle.dto.ship.ShipRequest;
 import com.chnu.seabattle.dto.ship.ShipResponse;
 import com.chnu.seabattle.entity.Match;
 import com.chnu.seabattle.entity.MatchPlayer;
 import com.chnu.seabattle.entity.MatchStatus;
 import com.chnu.seabattle.entity.Orientation;
-import com.chnu.seabattle.entity.Ship;
 import com.chnu.seabattle.exception.ResourceNotFoundException;
+import com.chnu.seabattle.service.GameActionService;
 import com.chnu.seabattle.service.GameService;
 import com.chnu.seabattle.service.MatchPlayerService;
 import com.chnu.seabattle.service.UserService;
@@ -35,13 +35,17 @@ import java.util.UUID;
 public class GameController {
 
     private final GameService gameService;
+    private final GameActionService gameActionService;
     private final MatchPlayerService matchPlayerService;
     private final UserService userService;
     private final ShipConverter shipConverter;
 
+    private UUID currentUserId() {
+        return userService.getAuthenticatedUser().getId();
+    }
+
     private MatchPlayer resolveMatchPlayer(String inviteToken) {
-        UUID userId = userService.getAuthenticatedUser().getId();
-        return matchPlayerService.findByMatchInviteTokenAndUserId(inviteToken, userId)
+        return matchPlayerService.findByMatchInviteTokenAndUserId(inviteToken, currentUserId())
                 .orElseThrow(() -> new ResourceNotFoundException(ErrorConstants.PLAYER_NOT_FOUND));
     }
 
@@ -50,15 +54,12 @@ public class GameController {
             @PathVariable String inviteToken,
             @RequestBody @Valid ShipRequest shipRequest
     ) {
-        MatchPlayer player = resolveMatchPlayer(inviteToken);
-        Ship ship = gameService.placeShip(player, shipRequest);
-        return ship.getId();
+        return gameActionService.placeShip(inviteToken, currentUserId(), shipRequest).getId();
     }
 
     @PostMapping("/{inviteToken}/generate-random-ships")
     public List<ShipResponse> generateRandomShips(@PathVariable String inviteToken) {
-        MatchPlayer player = resolveMatchPlayer(inviteToken);
-        return gameService.generateRandomShips(player)
+        return gameActionService.generateRandomShips(inviteToken, currentUserId())
                 .stream().map(shipConverter::toResponse).toList();
     }
 
@@ -70,15 +71,13 @@ public class GameController {
             @RequestParam int startY,
             @RequestParam Orientation orientation
     ) {
-        MatchPlayer player = resolveMatchPlayer(inviteToken);
-        gameService.moveShip(player, shipId, startX, startY, orientation);
+        gameActionService.moveShip(inviteToken, currentUserId(), shipId, startX, startY, orientation);
         return shipId;
     }
 
     @PostMapping("/{inviteToken}/mark-ready")
     public void markReady(@PathVariable String inviteToken) {
-        MatchPlayer player = resolveMatchPlayer(inviteToken);
-        gameService.markReady(player);
+        gameActionService.markReady(inviteToken, currentUserId());
     }
 
     @PostMapping("/{inviteToken}/fire")
@@ -86,8 +85,7 @@ public class GameController {
             @PathVariable String inviteToken,
             @Valid @RequestBody MoveRequest moveRequest
     ) {
-        MatchPlayer shooter = resolveMatchPlayer(inviteToken);
-        return gameService.executeMove(shooter, moveRequest);
+        return gameActionService.fire(inviteToken, currentUserId(), moveRequest);
     }
 
     @GetMapping("{inviteToken}/info")

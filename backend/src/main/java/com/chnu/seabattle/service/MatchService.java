@@ -100,6 +100,11 @@ public class MatchService extends AbstractBaseService<Match, Long> {
         return matchRepository.findInviteTokensByStatusAndTurnOfUser(MatchStatus.IN_PROGRESS, userId);
     }
 
+    public void lock(String inviteToken) {
+        matchRepository.lockByInviteToken(inviteToken)
+                .orElseThrow(() -> new ResourceNotFoundException(ErrorConstants.MATCH_NOT_FOUND));
+    }
+
     public Optional<Match> findByInviteTokenForGame(String inviteToken) {
         return matchRepository.findByInviteTokenForGame(inviteToken);
     }
@@ -161,6 +166,7 @@ public class MatchService extends AbstractBaseService<Match, Long> {
 
     @Transactional
     public Match joinMatch(UUID userId, String inviteToken) {
+        lock(inviteToken);
         Match match = matchRepository.findByInviteToken(inviteToken)
                 .orElseThrow(() -> new ResourceNotFoundException(ErrorConstants.MATCH_NOT_FOUND));
 
@@ -169,16 +175,26 @@ public class MatchService extends AbstractBaseService<Match, Long> {
 
     @Transactional(readOnly = true)
     public MatchType getMatchType(String inviteToken) {
-        Optional<Match> optionalMatch = matchRepository.findByInviteToken(inviteToken);
-        return optionalMatch.map(Match::getType)
+        return matchRepository.findTypeByInviteToken(inviteToken)
                 .orElseThrow(() -> new ResourceNotFoundException(ErrorConstants.MATCH_NOT_FOUND));
+    }
+
+    @Transactional(readOnly = true)
+    public void requireRematchAllowed(String inviteToken, UUID userId) {
+        resolveRematchPlayers(inviteToken, userId);
     }
 
     @Transactional
     public Optional<MatchInviteResponse> processRematch(String inviteToken, UUID userId, MatchType matchType) {
+        lock(inviteToken);
         RematchPlayers players = resolveRematchPlayers(inviteToken, userId);
         MatchPlayer requester = players.requester();
         MatchPlayer opponent = players.opponent();
+
+        Match oldMatch = requester.getMatch();
+        if (oldMatch.getRematchInviteToken() != null) {
+            return Optional.of(new MatchInviteResponse(oldMatch.getRematchInviteToken(), userId));
+        }
 
         requester.setWantsRematch(true);
 
@@ -193,7 +209,7 @@ public class MatchService extends AbstractBaseService<Match, Long> {
         update(newMatch);
 
         Match joinedMatch = doJoinMatch(newMatch, opponent.getUserId(), newMatch.getInviteToken());
-
+        oldMatch.setRematchInviteToken(joinedMatch.getInviteToken());
 
         eventPublisher.publishEvent(new RematchMessage(inviteToken, requester.getId(), PresenceEventType.REMATCH_AGREED, joinedMatch.getInviteToken()));
         log.info("Players {} and {} agreed on rematch new match {} created",
