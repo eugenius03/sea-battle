@@ -18,6 +18,7 @@ import com.chnu.seabattle.service.MatchPlayerService;
 import com.chnu.seabattle.service.UserService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.hibernate.validator.constraints.Range;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -67,8 +68,8 @@ public class GameController {
     public Long moveShip(
             @PathVariable String inviteToken,
             @PathVariable Long shipId,
-            @RequestParam int startX,
-            @RequestParam int startY,
+            @RequestParam @Range(message = "Coordinates out of bounds", min = 0, max = 9) int startX,
+            @RequestParam @Range(message = "Coordinates out of bounds", min = 0, max = 9) int startY,
             @RequestParam Orientation orientation
     ) {
         gameActionService.moveShip(inviteToken, currentUserId(), shipId, startX, startY, orientation);

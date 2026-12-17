@@ -1,5 +1,6 @@
 package com.chnu.seabattle.service.strategy;
 
+import com.chnu.seabattle.constants.ErrorConstants;
 import com.chnu.seabattle.converter.MoveConverter;
 import com.chnu.seabattle.dto.game.Cell;
 import com.chnu.seabattle.dto.move.MoveRequest;
@@ -8,6 +9,7 @@ import com.chnu.seabattle.entity.MatchPlayer;
 import com.chnu.seabattle.entity.Move;
 import com.chnu.seabattle.entity.MoveResult;
 import com.chnu.seabattle.entity.MoveType;
+import com.chnu.seabattle.exception.GameRuleViolationException;
 import com.chnu.seabattle.service.MoveService;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -31,7 +33,10 @@ public class StandardAttackStrategy extends AbstractAttackStrategy {
 
     @Override
     public void validate(Match match, UUID shooterId, MoveRequest moveRequest) {
-        // No additional validation is required, validated in service
+        Set<Cell> firedCells = this.collectFiredCells(match, shooterId);
+        if (firedCells.contains(new Cell(moveRequest.x(), moveRequest.y()))) {
+            throw new GameRuleViolationException(ErrorConstants.CELL_ALREADY_FIRED);
+        }
     }
 
     @Override

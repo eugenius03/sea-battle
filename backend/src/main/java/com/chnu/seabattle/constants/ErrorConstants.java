@@ -34,6 +34,7 @@ public final class ErrorConstants {
     public static final String NOT_PLAYERS_TURN = "It's not the player's turn";
     public static final String PLAYER_ALREADY_READY = "Action unsupported: player is already ready";
     public static final String DUPLICATE_FIRE = "Cannot fire at the same coordinates twice";
+    public static final String CELL_ALREADY_FIRED = "This cell has already been fired at";
     public static final String COORDINATES_OUT_OF_BOUNDS = "Coordinates out of bounds";
     public static final String DRONE_LIMIT_EXCEEDED = "You've hit your limit of attacking with this drone";
 
