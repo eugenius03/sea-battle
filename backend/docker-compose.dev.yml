@@ -1,0 +1,10 @@
+services:
+  backend:
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      APP_DOMAIN: http://localhost:4200
+
+  redis:
+    ports:
+      - "127.0.0.1:6379:6379"
