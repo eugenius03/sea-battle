@@ -16,6 +16,7 @@ import com.chnu.seabattle.service.RefreshTokenService;
 import com.chnu.seabattle.service.UserService;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -60,10 +61,17 @@ public class AuthController {
 
     @PostMapping("/login")
     public void login(@Valid @RequestBody UserLoginRequest loginRequest,
+                      HttpServletRequest request,
                       HttpServletResponse response) {
-        UserDetails userDetails = authService.login(loginRequest);
+        UserDetails userDetails = authService.login(loginRequest, clientIp(request));
         response.addHeader(HttpHeaders.SET_COOKIE, jwtService.createCookie(userDetails, TokenType.ACCESS).toString());
         response.addHeader(HttpHeaders.SET_COOKIE, jwtService.createCookie(userDetails, TokenType.REFRESH).toString());
+    }
+
+    private static String clientIp(HttpServletRequest request) {
+        // set by the Cloudflare tunnel, which overwrites any value sent by the client
+        String forwarded = request.getHeader("CF-Connecting-IP");
+        return forwarded != null ? forwarded : request.getRemoteAddr();
     }
 
     @PostMapping("/logout")

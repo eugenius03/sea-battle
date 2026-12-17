@@ -8,7 +8,9 @@ import com.chnu.seabattle.dto.auth.UserLoginRequest;
 import com.chnu.seabattle.dto.auth.UserRegistrationRequest;
 import com.chnu.seabattle.entity.User;
 import com.chnu.seabattle.enums.UserType;
+import com.chnu.seabattle.exception.RateLimitException;
 import com.chnu.seabattle.exception.UserAlreadyExistsException;
+import com.chnu.seabattle.repository.redis.LoginRateLimitRedisRepository;
 import jakarta.validation.Valid;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
@@ -22,6 +24,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.security.SecureRandom;
+import java.time.Duration;
 
 @Service
 @RequiredArgsConstructor
@@ -31,6 +34,7 @@ public class AuthService {
     private final UserConverter userConverter;
     private final UserService userService;
     private final AuthenticationManager authenticationManager;
+    private final LoginRateLimitRedisRepository loginRateLimitRepository;
     private final SecureRandom random = new SecureRandom();
 
     @Transactional
@@ -50,14 +54,19 @@ public class AuthService {
     }
 
     @Transactional(readOnly = true)
-    public UserDetails login(@Valid UserLoginRequest loginRequest) {
-
+    public UserDetails login(@Valid UserLoginRequest loginRequest, String ip) {
+        Duration wait = loginRateLimitRepository.reserve(loginRequest.username(), ip);
+        if (!wait.isZero()) {
+            log.warn("Too many login attempts for username {}", loginRequest.username());
+            throw new RateLimitException(ErrorConstants.TOO_MANY_LOGIN_ATTEMPTS, wait.toSeconds());
+        }
         Authentication auth = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(
                         loginRequest.username(),
                         loginRequest.password()
                 )
         );
+        loginRateLimitRepository.clear(loginRequest.username(), ip);
         SecurityContextHolder.getContext().setAuthentication(auth);
 
         return (UserDetails) auth.getPrincipal();
