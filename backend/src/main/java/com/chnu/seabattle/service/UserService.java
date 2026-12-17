@@ -71,7 +71,7 @@ public class UserService extends AbstractBaseService<User, UUID> {
     }
 
     public boolean existsByUsername(String username) {
-        return userRepository.existsByUsername(username);
+        return userRepository.existsByUsernameIgnoreCase(username);
     }
 
     public boolean existsByEmail(String email) {
