@@ -56,7 +56,7 @@ export const en = {
     playBot: 'Play vs bot',
     playFriend: 'With a friend',
     signIn: 'Have an account? Sign in',
-    findRandom: 'Sign in to find random opponents.',
+    dronesHint: 'Sign in to play with drones.',
     factGrid: '10×10 grid',
     factShips: '10 ships each',
     factGuest: 'No sign-up needed',

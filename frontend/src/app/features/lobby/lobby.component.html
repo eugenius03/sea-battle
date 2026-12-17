@@ -54,6 +54,11 @@
           >
             {{ isSearching() ? t().lobby.cancelSearch : t().lobby.findOpponent }}
           </app-button>
+
+          <div class="hidden md:flex items-stretch gap-2 invisible" aria-hidden="true">
+            <div class="flex-1 border-2 px-3 py-2 text-sm">&nbsp;</div>
+            <app-button variant="secondary" size="md" class="shrink-0">&nbsp;</app-button>
+          </div>
         </div>
       </section>
 

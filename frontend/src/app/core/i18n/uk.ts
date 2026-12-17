@@ -49,7 +49,7 @@ export const uk: Dictionary = {
     playBot: 'Грати з ботом',
     playFriend: 'З другом',
     signIn: 'Є акаунт? Увійти',
-    findRandom: 'Увійди, щоб грати з випадковими суперниками.',
+    dronesHint: 'Увійди, щоб грати з дронами.',
     factGrid: 'Поле 10×10',
     factShips: 'По 10 кораблів',
     factGuest: 'Без реєстрації',
