@@ -48,8 +48,10 @@ public final class ErrorConstants {
     public static final String UNKNOWN_MOVE_TYPE = "Unknown or unimplemented move type: %s";
 
     // --- WebSocket / STOMP ---
-    public static final String MISSING_MATCH_HEADERS = "Missing X-Invite-Token / X-Match-Player-Id";
-    public static final String INVALID_MATCH_HEADERS = "Invalid X-Invite-Token / X-Match-Player-Id";
+    public static final String WS_AUTH_REQUIRED = "Log in to open a WebSocket session";
+    public static final String NOT_A_MATCH_PLAYER = "You are not a player in this match";
+    public static final String WS_SUBSCRIPTION_DENIED = "Subscription to this destination is not allowed";
+    public static final String WS_SEND_DENIED = "Clients may not send messages";
 
     public static final String SHIP_GENERATION_FAILED = "Failed to generate a valid board layout after maximum attempts";
 }

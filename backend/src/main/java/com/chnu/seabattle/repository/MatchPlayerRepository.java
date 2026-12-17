@@ -11,12 +11,6 @@ import java.util.UUID;
 @Repository
 public interface MatchPlayerRepository extends JpaRepository<MatchPlayer, UUID> {
 
-    Optional<MatchPlayer> findByMatchInviteTokenAndId(
-            String inviteToken, UUID matchPlayerId
-    );
-
-    boolean existsByMatchInviteTokenAndId(String inviteToken, UUID matchPlayerId);
-
     @EntityGraph(attributePaths = {"ships", "match"})
     Optional<MatchPlayer> findByMatchInviteTokenAndUserId(String inviteToken, UUID userId);
 

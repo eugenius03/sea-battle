@@ -25,14 +25,6 @@ public class MatchPlayerService extends AbstractBaseService<MatchPlayer, UUID> {
         return matchPlayerRepository.findByMatchInviteTokenAndUserId(inviteToken, userId);
     }
 
-    public Optional<MatchPlayer> findByMatchInviteTokenAndId(String inviteToken, UUID matchPlayerId) {
-        return matchPlayerRepository.findByMatchInviteTokenAndId(inviteToken, matchPlayerId);
-    }
-
-    public boolean existsByMatchInviteTokenAndId(String inviteToken, UUID matchPlayerId) {
-        return matchPlayerRepository.existsByMatchInviteTokenAndId(inviteToken, matchPlayerId);
-    }
-
     @Override
     protected void beforeCreate(MatchPlayer matchPlayer) {
         if (matchPlayerRepository.existsByMatchIdAndUserId(matchPlayer.getMatch().getId(), matchPlayer.getUserId())) {

@@ -1,7 +1,6 @@
 package com.chnu.seabattle.config;
 
-import com.chnu.seabattle.security.MatchmakingInterceptor;
-import com.chnu.seabattle.security.StompMatchPlayerAuthInterceptor;
+import com.chnu.seabattle.security.StompAuthInterceptor;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
@@ -16,11 +15,10 @@ import org.springframework.web.socket.config.annotation.WebSocketMessageBrokerCo
 @RequiredArgsConstructor
 public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
 
-    private final StompMatchPlayerAuthInterceptor stompMatchPlayerAuthInterceptor;
-    private final MatchmakingInterceptor matchmakingInterceptor;
+    private final StompAuthInterceptor stompAuthInterceptor;
 
     @Value("${websocket.allowed-origins}")
-    private String allowedOrigins;
+    private String[] allowedOrigins;
 
     @Override
     public void configureMessageBroker(MessageBrokerRegistry registry) {
@@ -38,6 +36,6 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
 
     @Override
     public void configureClientInboundChannel(ChannelRegistration registration) {
-        registration.interceptors(stompMatchPlayerAuthInterceptor, matchmakingInterceptor);
+        registration.interceptors(stompAuthInterceptor);
     }
 }
