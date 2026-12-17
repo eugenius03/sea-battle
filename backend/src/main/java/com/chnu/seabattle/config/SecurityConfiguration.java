@@ -32,8 +32,10 @@ public class SecurityConfiguration {
     public SecurityFilterChain securityFilterChain(HttpSecurity http, List<String> permittedEndpoints) {
         http
                 .csrf(AbstractHttpConfigurer::disable)
+                .logout(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(auth -> {
                     permittedEndpoints.forEach(path -> auth.requestMatchers(path).permitAll());
+                    auth.requestMatchers("/error").permitAll();
                     auth.requestMatchers("/api/user/me").authenticated();
 
                     auth.requestMatchers("/api/user/*").permitAll();
