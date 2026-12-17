@@ -29,7 +29,6 @@ export const uk: Dictionary = {
     modeClassic: 'Класика',
     modeDrones: 'Дрони',
     difficultyEasy: 'Легкий',
-    difficultyMedium: 'Середній',
     difficultyHard: 'Важкий',
     opponentFound: 'Суперника знайдено! Приєднуємось.',
     queueFailed: 'Не вдалося стати в чергу.',

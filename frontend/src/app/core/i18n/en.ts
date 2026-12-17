@@ -36,7 +36,6 @@ export const en = {
     modeClassic: 'Classic',
     modeDrones: 'Drones',
     difficultyEasy: 'Easy',
-    difficultyMedium: 'Medium',
     difficultyHard: 'Hard',
     opponentFound: 'Opponent found! Joining game.',
     queueFailed: 'Failed to join matchmaking queue.',

@@ -699,7 +699,6 @@ class GameBotServiceTest {
     @DisplayName("difficultyFor maps bot match types and defaults to HARD")
     void difficultyMapping() {
         assertEquals(BotConstants.EASY, BotConstants.difficultyFor(MatchType.BOT_EASY));
-        assertEquals(BotConstants.MEDIUM, BotConstants.difficultyFor(MatchType.BOT_MEDIUM));
         assertEquals(BotConstants.HARD, BotConstants.difficultyFor(MatchType.BOT_HARD));
         assertEquals(BotConstants.HARD, BotConstants.difficultyFor(null));
     }

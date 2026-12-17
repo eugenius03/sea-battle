@@ -35,10 +35,9 @@ export class LobbyComponent implements OnDestroy {
   readonly creatingMatch = signal<boolean>(false);
   readonly joiningMatch = signal<boolean>(false);
   readonly creatingBotMatch = signal<boolean>(false);
-  readonly botDifficulty = signal<BotDifficulty>('BOT_MEDIUM');
+  readonly botDifficulty = signal<BotDifficulty>('BOT_HARD');
   readonly difficultyOptions = computed<SegmentOption<BotDifficulty>[]>(() => [
     { value: 'BOT_EASY', label: this.t().lobby.difficultyEasy },
-    { value: 'BOT_MEDIUM', label: this.t().lobby.difficultyMedium },
     { value: 'BOT_HARD', label: this.t().lobby.difficultyHard },
   ]);
 

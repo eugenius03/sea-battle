@@ -66,8 +66,6 @@ export class GameComponent implements OnDestroy {
         return lobby.modeDrones;
       case 'BOT_EASY':
         return `${this.t().game.botBadge} · ${lobby.difficultyEasy}`;
-      case 'BOT_MEDIUM':
-        return `${this.t().game.botBadge} · ${lobby.difficultyMedium}`;
       case 'BOT_HARD':
         return `${this.t().game.botBadge} · ${lobby.difficultyHard}`;
       default:

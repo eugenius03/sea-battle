@@ -57,6 +57,6 @@ public class MatchUtils {
     }
 
     public static boolean isBotMatch(MatchType matchType) {
-        return EnumSet.of(MatchType.BOT_EASY, MatchType.BOT_MEDIUM, MatchType.BOT_HARD).contains(matchType);
+        return EnumSet.of(MatchType.BOT_EASY, MatchType.BOT_HARD).contains(matchType);
     }
 }
