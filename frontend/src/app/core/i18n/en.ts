@@ -147,6 +147,7 @@ export const en = {
     hint: 'Your session is safe. Reconnecting automatically…',
   },
   game: {
+    botBadge: 'Bot',
     loadError: {
       notFound: { title: 'Room not found', hint: 'Check the code or ask for a new link' },
       closed: { title: 'You can\'t join this room', hint: 'It is full or the game has already started' },

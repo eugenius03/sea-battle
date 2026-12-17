@@ -57,6 +57,24 @@ export class GameComponent implements OnDestroy {
   readonly showInviteModal = signal<boolean>(false);
   readonly linkCopied = signal<boolean>(false);
 
+  readonly modeLabel = computed<string>(() => {
+    const lobby = this.t().lobby;
+    switch (this.matchState.matchType()) {
+      case 'CLASSIC':
+        return lobby.modeClassic;
+      case 'DRONES':
+        return lobby.modeDrones;
+      case 'BOT_EASY':
+        return `${this.t().game.botBadge} · ${lobby.difficultyEasy}`;
+      case 'BOT_MEDIUM':
+        return `${this.t().game.botBadge} · ${lobby.difficultyMedium}`;
+      case 'BOT_HARD':
+        return `${this.t().game.botBadge} · ${lobby.difficultyHard}`;
+      default:
+        return '';
+    }
+  });
+
   readonly inviteUrl = computed<string>(() => buildInviteUrl(this.matchState.inviteToken()));
 
   readonly qrCodeSvg = computed<SafeHtml>(() => {
