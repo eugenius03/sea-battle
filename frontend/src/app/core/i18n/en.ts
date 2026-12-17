@@ -147,6 +147,13 @@ export const en = {
     hint: 'Your session is safe. Reconnecting automatically…',
   },
   game: {
+    loadError: {
+      notFound: { title: 'Room not found', hint: 'Check the code or ask for a new link' },
+      closed: { title: 'You can\'t join this room', hint: 'It is full or the game has already started' },
+      failed: { title: 'Could not load the game', hint: 'Check your connection and try again' },
+      retry: 'Retry',
+      home: 'Home',
+    },
     room: 'Room:',
     copyInvite: 'Copy invite link',
     yourBoard: 'Your board',

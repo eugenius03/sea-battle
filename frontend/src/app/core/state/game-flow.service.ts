@@ -8,6 +8,8 @@ import { MoveState } from '@core/state/move.state';
 import { ShipState } from '@core/state/ship.state';
 import { Subscription } from 'rxjs';
 
+export type MatchLoadError = 'notFound' | 'closed' | 'failed';
+
 @Injectable({ providedIn: 'root' })
 export class GameFlowService {
   private readonly gameService = inject(GameService);
@@ -20,6 +22,7 @@ export class GameFlowService {
   private subscriptions: Subscription[] = [];
 
   readonly isMarkingReady = signal<boolean>(false);
+  readonly loadError = signal<MatchLoadError | null>(null);
 
   readonly canMarkReady = computed<boolean>(
     () =>
@@ -48,17 +51,32 @@ export class GameFlowService {
                   this.setupWebSocketSubscriptions(inviteToken, info.matchPlayerId);
                   this.ships.autoSelectNextShip();
                 },
-                error: (joinInfoErr) =>
-                  console.error('Failed to get match info after joining:', joinInfoErr),
+                error: (joinInfoErr) => {
+                  console.error('Failed to get match info after joining:', joinInfoErr);
+                  this.failLoad(inviteToken, 'failed');
+                },
               });
             },
-            error: (joinErr) => console.error('Failed to auto-join match:', joinErr),
+            error: (joinErr) => {
+              console.error('Failed to auto-join match:', joinErr);
+              this.failLoad(
+                inviteToken,
+                joinErr?.status === 404 ? 'notFound' : joinErr?.status === 400 ? 'closed' : 'failed',
+              );
+            },
           });
           return;
         }
         console.error('Failed to get match info:', err);
+        this.failLoad(inviteToken, 'failed');
       },
     });
+  }
+
+  private failLoad(inviteToken: string, error: MatchLoadError): void {
+    if (this.match.inviteToken() === inviteToken) {
+      this.loadError.set(error);
+    }
   }
 
   updateFromGameInfo(info: GameInfoResponse): void {
@@ -157,6 +175,7 @@ export class GameFlowService {
 
   reset(): void {
     this.clearSubscriptions();
+    this.loadError.set(null);
     this.match.reset();
     this.ships.reset();
     this.moves.reset();

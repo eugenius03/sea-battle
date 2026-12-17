@@ -3,7 +3,9 @@ import { GameFlowService } from './game-flow.service';
 import { MatchState } from './match.state';
 import { MoveState } from './move.state';
 import { ShipState } from './ship.state';
-import { of } from 'rxjs';
+import { TestBed } from '@angular/core/testing';
+import { MatchService } from '@core/services/match.service';
+import { of, throwError } from 'rxjs';
 
 describe('GameFlowService', () => {
   let flow: GameFlowService;
@@ -42,6 +44,24 @@ describe('GameFlowService', () => {
     expect(match.inviteToken()).toBe('token-2');
     expect(match.rematchAgreedToken()).toBeNull();
     expect(match.winnerPlayerId()).toBeNull();
+  });
+
+  it.each([
+    [404, 'notFound'],
+    [400, 'closed'],
+    [500, 'failed'],
+  ])('should report a load error when joining fails with %i', (status, expected) => {
+    vi.mocked(mockGameService.getGameInfo!).mockReturnValue(throwError(() => ({ status: 404 })));
+    vi.spyOn(TestBed.inject(MatchService), 'joinMatch').mockReturnValue(
+      throwError(() => ({ status })),
+    );
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+
+    flow.initMatch('test-token');
+
+    expect(flow.loadError()).toBe(expected);
+    flow.reset();
+    expect(flow.loadError()).toBeNull();
   });
 
   describe('readiness and opponent gating', () => {

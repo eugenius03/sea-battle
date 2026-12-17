@@ -71,6 +71,14 @@ export class GameComponent implements OnDestroy {
     def: SHIP_DEFINITIONS[type],
   }));
 
+  retryLoad(): void {
+    this.gameFlow.initMatch(this.inviteToken());
+  }
+
+  goHome(): void {
+    this.router.navigate(['/']);
+  }
+
   constructor() {
     effect(() => {
       const token = this.inviteToken();
