@@ -6,8 +6,12 @@ import { ToastService } from '@shared/components/toast/toast.service';
 import { ButtonComponent } from '@shared/components/button/button.component';
 import { I18nService } from '@core/i18n/i18n.service';
 import { IconComponent } from '@shared/components/icon/icon.component';
-
-const MIN_PASSWORD_LENGTH = 6;
+import {
+  MAX_PASSWORD_LENGTH,
+  MIN_PASSWORD_LENGTH,
+  passwordProblem,
+  PasswordProblem,
+} from '@shared/utils/password.util';
 
 @Component({
   selector: 'app-reset-password',
@@ -84,9 +88,9 @@ const MIN_PASSWORD_LENGTH = 6;
               </div>
             </div>
 
-            @if (password && password.length < minLength) {
+            @if (password && problem) {
               <p class="text-[11px] font-bold text-red-600 tracking-wide">
-                {{ i18n.format(t().reset.tooShort, { min: minLength }) }}
+                {{ i18n.format(t().reset[problem], { min: minLength, max: maxLength }) }}
               </p>
             } @else if (confirm && password !== confirm) {
               <p class="text-[11px] font-bold text-red-600 tracking-wide">
@@ -119,14 +123,19 @@ export class ResetPasswordComponent {
   protected readonly t = this.i18n.t;
 
   readonly minLength = MIN_PASSWORD_LENGTH;
+  readonly maxLength = MAX_PASSWORD_LENGTH;
   readonly token = this.route.snapshot.queryParamMap.get('token');
 
   password = '';
   confirm = '';
   readonly loading = signal<boolean>(false);
 
+  get problem(): PasswordProblem | null {
+    return passwordProblem(this.password);
+  }
+
   isValid(): boolean {
-    return this.password.length >= MIN_PASSWORD_LENGTH && this.password === this.confirm;
+    return !this.problem && this.password === this.confirm;
   }
 
   onSubmit(): void {

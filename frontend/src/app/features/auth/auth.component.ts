@@ -13,6 +13,11 @@ import { UserRegistrationRequest } from '@core/models/auth.model';
 import { safeReturnUrl } from '@core/utils/return-url.util';
 import { I18nService } from '@core/i18n/i18n.service';
 import { generateGuestNickname } from '@shared/utils/guest-nickname.util';
+import {
+  MAX_PASSWORD_LENGTH,
+  MIN_PASSWORD_LENGTH,
+  passwordProblem,
+} from '@shared/utils/password.util';
 
 type AuthMode = 'login' | 'register';
 
@@ -51,6 +56,20 @@ export class AuthComponent implements OnInit {
       return false;
     }
     return !/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(trimmed);
+  }
+
+  get passwordError(): string | null {
+    const password = this.password.trim();
+    if (this.mode() !== 'register' || !password) {
+      return null;
+    }
+    const problem = passwordProblem(password);
+    return problem
+      ? this.i18n.format(this.t().reset[problem], {
+          min: MIN_PASSWORD_LENGTH,
+          max: MAX_PASSWORD_LENGTH,
+        })
+      : null;
   }
 
   readonly modeOptions = computed<SegmentOption<AuthMode>[]>(() => [
@@ -109,6 +128,11 @@ export class AuthComponent implements OnInit {
 
     if (this.mode() === 'register' && this.isEmailInvalid) {
       this.toast.error(this.t().auth.invalidEmailToast);
+      return;
+    }
+
+    if (this.passwordError) {
+      this.toast.error(this.passwordError);
       return;
     }
 

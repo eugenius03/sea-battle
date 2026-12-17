@@ -94,6 +94,7 @@
               [class.border-red-600]="isEmailInvalid"
               [class.bg-red-50]="isEmailInvalid"
               autocomplete="email"
+              maxlength="254"
               spellcheck="false"
             />
           </div>
@@ -126,6 +127,11 @@
             autocomplete="current-password"
           />
         </div>
+        @if (passwordError) {
+          <p class="text-[11px] font-bold text-red-600 tracking-wide">
+            {{ passwordError }}
+          </p>
+        }
         @if (mode() === 'login') {
           <a
             routerLink="/forgot-password"
@@ -146,7 +152,8 @@
           loading() ||
           !username.trim() ||
           !password.trim() ||
-          (mode() === 'register' && isEmailInvalid)
+          (mode() === 'register' && isEmailInvalid) ||
+          !!passwordError
         "
         [loading]="loading()"
       >

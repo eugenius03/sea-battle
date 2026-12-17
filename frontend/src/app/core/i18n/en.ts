@@ -120,6 +120,8 @@ export const en = {
     newPassword: 'New password',
     repeatPassword: 'Repeat password',
     tooShort: 'Password must be at least {min} characters.',
+    tooLong: 'Password must be at most {max} characters.',
+    characters: 'Use English letters, digits and symbols only, without spaces.',
     mismatch: 'Passwords do not match.',
     submit: 'Set new password',
     success: 'Password updated. Sign in with your new password.',
